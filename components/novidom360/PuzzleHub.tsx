@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plus } from "lucide-react";
@@ -57,9 +57,9 @@ const PIECES = AREAS.map((area, i) => {
 });
 
 /** Schlüssel aus dem NoviDom-Logo als Vektor: Griff mit offener Tür, Schaft, Bart. */
-function KeyMark({ className = "" }: { className?: string }) {
+function KeyMark({ className = "", style }: { className?: string; style?: CSSProperties }) {
   return (
-    <svg viewBox="0 0 112 200" fill="currentColor" aria-hidden className={className}>
+    <svg viewBox="0 0 112 200" fill="currentColor" aria-hidden className={className} style={style}>
       <path
         fillRule="evenodd"
         d="M14 0H98A14 14 0 0 1 112 14V76A14 14 0 0 1 98 90H14A14 14 0 0 1 0 76V14A14 14 0 0 1 14 0ZM30 24L80 10V90H58L30 80Z"
@@ -76,9 +76,30 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   const centerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<SVGCircleElement>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+  // Drehung des Schlüssels in Grad. Er zeigt mit dem Bart dorthin, wo der
+  // Cursor ist. Der Wert läuft ohne Sprung weiter (kein Umweg über 360°).
+  const [keyTurn, setKeyTurn] = useState(0);
+  const reducedMotion = useRef(false);
+
+  function turnKeyTo(clockDeg: number | null) {
+    if (reducedMotion.current) return;
+    // Ruhestellung: Bart zeigt nach unten (180° auf der Uhr).
+    const target = clockDeg === null ? 0 : clockDeg - 180;
+    setKeyTurn((prev) => prev + ((((target - prev) % 360) + 540) % 360) - 180);
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    const box = wrapRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const dx = e.clientX - (box.left + box.width / 2);
+    const dy = e.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) < box.width * 0.08) return;
+    turnKeyTo((Math.atan2(dx, -dy) * 180) / Math.PI);
+  }
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion.current) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
@@ -120,7 +141,12 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   const active = hovered !== null ? PIECES[hovered].area : null;
 
   return (
-    <div ref={wrapRef} className="relative mx-auto aspect-square w-full max-w-[720px]">
+    <div
+      ref={wrapRef}
+      className="relative mx-auto aspect-square w-full max-w-[720px]"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => turnKeyTo(null)}
+    >
       <svg viewBox="0 0 720 720" className="absolute inset-0 h-full w-full overflow-visible">
         <circle cx={C} cy={C} r={R_OUT + 14} fill="none" stroke="var(--color-line)" strokeDasharray="2 8" />
         <circle
@@ -153,7 +179,10 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
                 onKeyDown={(e) => onKey(e, p.area.id)}
                 onPointerEnter={() => setHovered(i)}
                 onPointerLeave={() => setHovered(null)}
-                onFocus={() => setHovered(i)}
+                onFocus={() => {
+                  setHovered(i);
+                  turnKeyTo(i * 90 + 45);
+                }}
                 onBlur={() => setHovered(null)}
                 className="cursor-pointer outline-none"
                 style={{
@@ -194,9 +223,8 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#2a2c2f_0%,#191b1d_70%)]" />
         <div className="absolute inset-x-0 top-[11%] flex h-[40%] items-center justify-center">
           <KeyMark
-            className={`h-full w-auto text-amber-soft drop-shadow-[0_6px_18px_rgba(165,126,71,0.35)] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
-              active ? "rotate-90" : "rotate-0"
-            }`}
+            className="h-full w-auto text-amber-soft drop-shadow-[0_6px_18px_rgba(165,126,71,0.35)] transition-transform duration-300 ease-out"
+            style={{ transform: `rotate(${keyTurn}deg)` }}
           />
         </div>
         <div className="absolute inset-x-0 bottom-[16%] px-4 text-center">

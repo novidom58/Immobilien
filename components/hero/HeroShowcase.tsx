@@ -114,7 +114,7 @@ export function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
       >
         <Link
           href="/leistungen/kaufen-verkaufen#kommission"
-          aria-label="Ab nur 0.95% Provision statt 3%"
+          aria-label="Ab nur 0.95% Provision statt der üblichen 2 bis 3%"
           className="group relative flex h-24 w-24 items-center justify-center transition-transform hover:scale-110 motion-safe:animate-[nd-wiggle_7s_ease-in-out_3.5s_infinite] sm:h-48 sm:w-48"
         >
           {/* Pulsierende Wellen hinter dem Siegel */}
@@ -138,7 +138,7 @@ export function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
             <span className="font-display text-[1.55rem] font-semibold leading-none tracking-tight sm:text-[2.9rem]">0.95%</span>
             <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.18em] sm:text-xs">Provision</span>
             <span className="mt-1 rounded-full bg-white px-1.5 py-0.5 text-[8px] font-semibold text-amber sm:px-2 sm:text-xs">
-              statt <span className="line-through decoration-2">3%</span>
+              statt <span className="line-through decoration-2">2 bis 3%</span>
             </span>
           </span>
         </Link>

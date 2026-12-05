@@ -33,7 +33,7 @@ function buildEmail({
     objektLine,
     note.trim(),
     "",
-    "Warum wir uns melden: Bei NoviDom zahlen Sie eine faire Provision ab 0.95% statt der klassischen 3% — bei vollem Service: bankanerkannte IAZI- und WUP-Bewertung, professionelle 360°-Aufnahmen mit Giraffe360, persönliche Begleitung bis zum Notartermin. Sie zahlen nur im Erfolgsfall.",
+    "Warum wir uns melden: Bei NoviDom zahlen Sie eine faire Provision ab 0.95% statt der üblichen 2 bis 3 %, bei vollem Service: bankanerkannte IAZI- und WUP-Bewertung, professionelle 360°-Aufnahmen mit Giraffe360, persönliche Begleitung bis zum Notartermin. Sie zahlen nur im Erfolgsfall.",
     "",
     "Unser Versprechen: Verkaufen wir Ihre Immobilie nicht innerhalb von 4 Monaten, übernehmen wir die Kosten für Fotos und 360°-Rundgang selbst.",
     "",

@@ -16,13 +16,16 @@ function formatChf(value: number) {
 export function ProvisionsRechner() {
   const [price, setPrice] = useState(1_200_000);
 
-  const { classic, novidom, savings, percent } = useMemo(() => {
-    const classicValue = price * 0.03;
+  // Übliche Maklerprovision in der Schweiz: 2 bis 3 % (Comparis). Wir rechnen
+  // ehrlich mit der ganzen Spanne statt nur mit dem oberen Wert.
+  const { classicLow, classicHigh, novidom, savingsLow, savingsHigh, percent } = useMemo(() => {
     const novidomValue = price * 0.0095;
     return {
-      classic: classicValue,
+      classicLow: price * 0.02,
+      classicHigh: price * 0.03,
       novidom: novidomValue,
-      savings: classicValue - novidomValue,
+      savingsLow: price * 0.02 - novidomValue,
+      savingsHigh: price * 0.03 - novidomValue,
       percent: ((price - MIN) / (MAX - MIN)) * 100,
     };
   }, [price]);
@@ -67,10 +70,10 @@ export function ProvisionsRechner() {
             <div className="mt-10 grid gap-4 sm:grid-cols-2">
               <div className="rounded-2xl border border-line bg-ink-2 p-6">
                 <div className="font-mono text-xs uppercase tracking-wide text-ivory-dim/60">
-                  Klassischer Makler (3%)
+                  Üblicher Makler (2 bis 3%)
                 </div>
-                <div className="mt-2 font-display text-3xl font-semibold text-ivory-dim">
-                  {formatChf(classic)}
+                <div className="mt-2 font-display text-2xl font-semibold text-ivory-dim">
+                  {formatChf(classicLow)} bis {formatChf(classicHigh).replace("CHF ", "")}
                 </div>
                 <div className="mt-1 text-xs text-ivory-dim/50">Provision</div>
               </div>
@@ -89,8 +92,8 @@ export function ProvisionsRechner() {
               <div className="font-mono text-xs uppercase tracking-wide text-amber">
                 Ihre Ersparnis mit NoviDom
               </div>
-              <div className="mt-1 font-display text-4xl font-semibold text-amber-soft">
-                {formatChf(savings)}
+              <div className="mt-1 font-display text-3xl font-semibold text-amber-soft lg:text-4xl">
+                {formatChf(savingsLow)} bis {formatChf(savingsHigh).replace("CHF ", "")}
               </div>
             </div>
 

@@ -6,17 +6,17 @@ const pillars = [
   {
     icon: UserCheck,
     title: "Käuferprüfung",
-    text: "Jede Kaufinteressentin wird vorab auf Finanzierbarkeit geprüft — Sie verhandeln nur mit Menschen, die sich Ihr Objekt leisten können.",
+    text: "Jede Kaufinteressentin wird vorab auf Finanzierbarkeit geprüft. Sie verhandeln nur mit Menschen, die sich Ihr Objekt leisten können.",
   },
   {
     icon: RefreshCw,
     title: "Anschlussfinanzierung",
-    text: "Beim Verkauf begleiten wir die Ablösung oder den Übertrag Ihrer bestehenden Hypothek — inklusive Prüfung der Vorfälligkeitsentschädigung.",
+    text: "Beim Verkauf begleiten wir die Ablösung oder den Übertrag Ihrer bestehenden Hypothek, inklusive Prüfung der Vorfälligkeitsentschädigung.",
   },
   {
     icon: TrendingUp,
     title: "Hypothek für Käufer",
-    text: "Käufer erhalten über die Plattform einen unabhängigen Vergleich von über 40 Banken und Versicherungen — das beschleunigt Ihren Abschluss.",
+    text: "Käufer erhalten über die Plattform einen unabhängigen Vergleich von über 40 Banken und Versicherungen. Das beschleunigt Ihren Abschluss.",
   },
 ];
 
@@ -31,7 +31,7 @@ export function Partnership() {
         <p className="mt-5 max-w-2xl text-balance text-lg text-ivory-dim">
           Ein Immobilienverkauf ist fast immer auch eine Finanzierungsfrage.
           Darum arbeiten wir fest mit der unabhängigen Hypothekenberatung
-          hypotheken-analyse.ch zusammen — für Verkäufer wie Käufer.
+          hypotheken-analyse.ch zusammen, für Verkäufer wie Käufer.
         </p>
 
         <div className="mt-12 grid gap-5 md:grid-cols-3">

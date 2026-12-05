@@ -6,7 +6,7 @@ import { RatgeberCard } from "@/components/ratgeber/RatgeberCard";
 import { ARTICLES } from "@/lib/ratgeber";
 
 export const metadata: Metadata = {
-  title: "Ratgeber Immobilien, Hypotheken & Versicherung — NoviDom",
+  title: "Ratgeber Immobilien, Hypotheken & Versicherung | NoviDom",
   description:
     "Aktuelle Einordnungen für Eigentümer in Basel, Zürich und Zug: Hypothekarzinsen, Eigenmietwert, Umbau, Hagel und Erdbeben. Mit Quellen und Rechnern.",
   alternates: { canonical: "/ratgeber" },

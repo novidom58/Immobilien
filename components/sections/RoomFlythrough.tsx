@@ -24,7 +24,7 @@ const rooms = [
     label: "Aussenbereich",
     tag: "Zur Dämmerung",
     title: "Ihr Zuhause, wenn es zum Leben erwacht",
-    text: "Warmes Licht, ruhige Atmosphäre — der Moment, der zeigt, was möglich ist.",
+    text: "Warmes Licht, ruhige Atmosphäre. Der Moment, der zeigt, was möglich ist.",
     image:
       "/images/ki/hf_20260721_221242_dc36129e-cfa1-44b7-8b76-e01581d1c775.webp",
     align: "center" as const,
@@ -93,7 +93,7 @@ export function RoomFlythrough() {
               <div className="grain absolute inset-0" />
 
               <span className="absolute left-6 top-6 z-10 font-mono text-xs uppercase tracking-[0.24em] text-ivory-dim/60 lg:left-10 lg:top-10">
-                — {room.label}
+                {room.label}
               </span>
 
               <div

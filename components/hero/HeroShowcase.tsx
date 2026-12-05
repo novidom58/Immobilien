@@ -79,7 +79,7 @@ export function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
               <div className="text-sm text-white/85">{current.facts}</div>
             </div>
           ) : (
-            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/85">NoviDom 360° · Ihr Zuhause im Mittelpunkt</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/85">Ihr Zuhause im Mittelpunkt</span>
           )}
           <div className="flex items-center gap-3">
             {items.length > 1 && (

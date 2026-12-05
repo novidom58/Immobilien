@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plus } from "lucide-react";
@@ -56,6 +55,20 @@ const PIECES = AREAS.map((area, i) => {
     dir: { x: Math.cos(rad), y: Math.sin(rad) },
   };
 });
+
+/** Schlüssel aus dem NoviDom-Logo als Vektor: Griff mit offener Tür, Schaft, Bart. */
+function KeyMark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 112 200" fill="currentColor" aria-hidden className={className}>
+      <path
+        fillRule="evenodd"
+        d="M14 0H98A14 14 0 0 1 112 14V76A14 14 0 0 1 98 90H14A14 14 0 0 1 0 76V14A14 14 0 0 1 14 0ZM30 24L80 10V90H58L30 80Z"
+      />
+      <rect x="42" y="88" width="20" height="112" />
+      <rect x="42" y="150" width="50" height="20" />
+    </svg>
+  );
+}
 
 export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -178,19 +191,19 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
         ref={centerRef}
         className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-ink-3 shadow-[0_0_0_1px_rgba(143,106,57,0.28),0_30px_80px_-20px_rgba(41,37,27,0.35)]"
       >
-        <Image
-          src="/images/novidom-holzhaus.webp"
-          alt=""
-          fill
-          sizes="(min-width: 768px) 300px, 42vw"
-          className={`object-cover transition-transform duration-700 ${active ? "scale-110" : "scale-100"}`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/20 to-ink/85" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#2a2c2f_0%,#191b1d_70%)]" />
+        <div className="absolute inset-x-0 top-[11%] flex h-[40%] items-center justify-center">
+          <KeyMark
+            className={`h-full w-auto text-amber-soft drop-shadow-[0_6px_18px_rgba(165,126,71,0.35)] transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)] ${
+              active ? "rotate-90" : "rotate-0"
+            }`}
+          />
+        </div>
         <div className="absolute inset-x-0 bottom-[16%] px-4 text-center">
           <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.16em] text-amber-soft sm:text-[10px] sm:tracking-[0.24em]">
-            {active ? `${active.num} · NoviDom 360°` : "NoviDom 360°"}
+            {active ? active.num : "Ein Ansprechpartner"}
           </div>
-          <div className="mt-1 font-display text-base font-semibold leading-tight text-ivory sm:text-2xl">
+          <div className="mt-1 font-display text-base font-semibold leading-tight text-ink sm:text-2xl">
             {active ? active.title : "Ihre Immobilie."}
           </div>
           {active && (

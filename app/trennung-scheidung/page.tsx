@@ -9,7 +9,7 @@ import { BuyoutCalculator } from "@/components/sections/BuyoutCalculator";
 import { AreaFaq } from "@/components/leistungen/AreaParts";
 
 export const metadata: Metadata = {
-  title: "Trennung & Scheidung mit Haus — NoviDom",
+  title: "Trennung & Scheidung mit Haus | NoviDom",
   description:
     "Neutrale Bewertung, Auskauf-Rechner und Finanzierung für die Übernahme oder ein diskreter Verkauf. Ein Ansprechpartner für das gemeinsame Haus bei Trennung und Scheidung.",
   alternates: { canonical: "/trennung-scheidung" },

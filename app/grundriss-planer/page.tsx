@@ -8,7 +8,7 @@ import { asDetails, startseiteZuerst } from "@/lib/listingDetails";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Grundriss-Planer — NoviDom",
+  title: "Grundriss-Planer | NoviDom",
   description: "Möbel massstabsgetreu im Grundriss platzieren und Umbau-Ideen ausprobieren. Ohne Anmeldung, am Handy und am Computer.",
   alternates: { canonical: "/grundriss-planer" },
 };

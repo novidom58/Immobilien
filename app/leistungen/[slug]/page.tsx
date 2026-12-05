@@ -7,7 +7,6 @@ import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { FinalCta } from "@/components/sections/FinalCta";
-import { ProblemSolution } from "@/components/sections/ProblemSolution";
 import { Process } from "@/components/sections/Process";
 import { ProvisionsRechner } from "@/components/sections/ProvisionsRechner";
 import { Preparation } from "@/components/sections/Preparation";
@@ -54,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!area) return { title: "Nicht gefunden" };
   const content = AREA_CONTENT[area.id];
   return {
-    title: `${area.title} — NoviDom 360°`,
+    title: `${area.title} | NoviDom`,
     description: content.intro,
     alternates: { canonical: `/leistungen/${area.slug}` },
   };
@@ -80,7 +79,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         {/* Kopf im Editorial-Stil der Startseite */}
         <section className="mx-auto max-w-5xl px-6 pb-12 pt-36 text-center lg:pt-44">
           <Link href="/#leistungen" className="block font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-dim hover:text-ivory">
-            ← NoviDom 360°
+            ← Alle Leistungen
           </Link>
           {hypo && (
             <div className="mx-auto mt-6 inline-flex items-center gap-2.5 rounded-full border border-line bg-white px-4 py-2 text-sm text-ivory-dim shadow-sm">
@@ -179,7 +178,6 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         {area.id === "kv" && (
           <>
             <Giraffe360Showcase />
-            <ProblemSolution />
             <SellVsPrivate />
             <Process />
             <ProvisionsRechner />
@@ -203,7 +201,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
         </section>
 
         <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-10">
-          <SectionLabel>NoviDom 360°</SectionLabel>
+          <SectionLabel>Alles aus einer Hand</SectionLabel>
           <h2 className="mb-10 mt-6 font-display text-3xl text-ivory lg:text-4xl">
             Der nächste Schritt <em>gleich mit dabei.</em>
           </h2>

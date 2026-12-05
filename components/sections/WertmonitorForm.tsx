@@ -128,7 +128,7 @@ export function WertmonitorForm({ portal = false, initial }: { portal?: boolean;
         </div>
         <div className="mt-4 font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-dim">Richtwert heute</div>
         <div className="mt-2 font-display text-3xl text-ivory" aria-live="polite">
-          {formatChf(state.wert.low)} – {formatChf(state.wert.high)}
+          {formatChf(state.wert.low)} bis {formatChf(state.wert.high)}
         </div>
         <p className="mt-3 max-w-sm text-sm text-ivory-dim">
           {portal
@@ -149,7 +149,7 @@ export function WertmonitorForm({ portal = false, initial }: { portal?: boolean;
     <div className="rounded-2xl border border-line bg-white p-6 lg:p-8">
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs uppercase tracking-wide text-ivory-dim/70">
-          Schritt {step} von {TOTAL} — {STEP_TITLES[step - 1]}
+          Schritt {step} von {TOTAL}: {STEP_TITLES[step - 1]}
         </span>
         {step > 1 && (
           <button

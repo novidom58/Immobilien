@@ -28,7 +28,7 @@ export function MatterportDemo() {
                 Noch nie einen 3D-Rundgang gesehen?
               </span>
               <span className="text-sm text-ivory-dim">
-                Beispiel ansehen — so navigieren Interessent:innen später durch Ihr Objekt.
+                Beispiel ansehen: So navigieren Interessent:innen später durch Ihr Objekt.
               </span>
             </span>
           </span>

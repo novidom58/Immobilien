@@ -67,7 +67,7 @@ export default async function ExposeBeispielPage() {
       {/* Hinweisleiste - erscheint nicht im Druck */}
       <div className="mx-auto mb-6 flex max-w-3xl items-center justify-between rounded-xl bg-[#1c1a16] px-5 py-3 text-sm text-white print:hidden">
         <span>
-          <strong>Beispiel-Exposé</strong> — so sieht das Prospekt Ihres Objekts aus.
+          <strong>Beispiel-Exposé:</strong> So sieht das Prospekt Ihres Objekts aus.
         </span>
         <span className="text-white/60">Mit Ctrl+P als PDF speichern</span>
       </div>
@@ -138,8 +138,8 @@ export default async function ExposeBeispielPage() {
               An bevorzugter Lage im beliebten Gellert-Quartier steht dieses
               gepflegte Einfamilienhaus mit hellen Räumen, durchdachtem
               Grundriss und einem Garten, der zum Verweilen einlädt. Die
-              umfassende Renovation von 2021 macht das Haus bezugsbereit —
-              einziehen und wohlfühlen.
+              umfassende Renovation von 2021 macht das Haus bezugsbereit. Einziehen
+              und wohlfühlen.
             </p>
           </div>
         </div>

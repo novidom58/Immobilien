@@ -64,9 +64,6 @@ export function MonthlyCost({ price }: { price: number }) {
         <Link href={`/dashboard?preis=${price}#finanzierung`} className="rounded-full bg-night px-5 py-3 text-sm font-semibold text-ink hover:bg-amber">
           Meine Finanzierung prüfen
         </Link>
-        <Link href="/leistungen/kaufen-verkaufen#mieten-kaufen" className="rounded-full border border-line px-5 py-3 text-sm text-ivory hover:border-ivory">
-          Mieten oder kaufen?
-        </Link>
       </div>
     </section>
   );

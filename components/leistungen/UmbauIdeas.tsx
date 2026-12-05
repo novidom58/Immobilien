@@ -5,8 +5,8 @@ import Link from "next/link";
 import { RUNDGANG_PLAN as PLAN, roomArea } from "@/lib/floorplan";
 
 const IDEAS = [
-  { key: "kueche", title: "Küche öffnen, Insel ins Zentrum", text: "Die Wand zur Küche fällt, die Insel rückt zum Wohnbereich. Wer kocht, ist mitten im Leben.", cost: "ca. CHF 35'000 – 60'000" },
-  { key: "bad", title: "Wanne raus, bodenebene Dusche", text: "Mehr Platz, leichter zu putzen und altersgerecht. Oft in zwei bis drei Wochen gemacht.", cost: "ca. CHF 12'000 – 20'000" },
+  { key: "kueche", title: "Küche öffnen, Insel ins Zentrum", text: "Die Wand zur Küche fällt, die Insel rückt zum Wohnbereich. Wer kocht, ist mitten im Leben.", cost: "ca. CHF 35'000 bis 60'000" },
+  { key: "bad", title: "Wanne raus, bodenebene Dusche", text: "Mehr Platz, leichter zu putzen und altersgerecht. Oft in zwei bis drei Wochen gemacht.", cost: "ca. CHF 12'000 bis 20'000" },
   { key: "balkon", title: "Balkon als Aussenzimmer", text: "Sichtschutz, Licht, Lounge und Pflanzen. Eine Verglasung braucht meist eine Bewilligung.", cost: "ab CHF 3'000, Verglasung ab CHF 15'000" },
 ] as const;
 

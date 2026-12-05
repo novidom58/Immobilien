@@ -55,7 +55,7 @@ export async function GET(request: Request) {
         "",
         `Ihr vierteljährlicher Wertmonitor für ${input.typ}, ${input.flaeche} m², ${input.region}:`,
         "",
-        `Geschätzter Marktwert: ${formatChf(wert.low)} – ${formatChf(wert.high)}`,
+        `Geschätzter Marktwert: ${formatChf(wert.low)} bis ${formatChf(wert.high)}`,
         before && delta !== 0 ? `Veränderung zum letzten Quartal: ${delta > 0 ? "+" : "−"}${formatChf(Math.abs(delta))}` : "Gegenüber dem letzten Quartal stabil.",
         "",
         "Möchten Sie es genau wissen? Wir machen gerne eine kostenlose, bankanerkannte Bewertung vor Ort.",

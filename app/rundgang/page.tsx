@@ -7,7 +7,7 @@ import { RUNDGANG_PLAN, sanitizeItems, type PlacedItem } from "@/lib/floorplan";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata: Metadata = {
-  title: "Rundgang: Wohnung 3.5 Zimmer — NoviDom",
+  title: "Rundgang: Wohnung 3.5 Zimmer | NoviDom",
   description: "Interaktiver Rundgang durch eine 3.5-Zimmer-Wohnung mit Balkon: Raum für Raum ansehen und selbst einrichten.",
   alternates: { canonical: "/rundgang" },
 };

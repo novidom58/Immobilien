@@ -23,7 +23,7 @@ export function Preparation() {
               <span className="text-amber-soft">beschleunigen den Start.</span>
             </h2>
             <p className="mt-6 max-w-md text-balance text-lg text-ivory-dim">
-              Für das erste Gespräch brauchen Sie noch nichts vorzubereiten —
+              Für das erste Gespräch brauchen Sie noch nichts vorzubereiten,
               wir klären das gemeinsam. Sobald es an die Vermarktung geht,
               helfen diese Unterlagen, schneller zu starten:
             </p>
@@ -40,7 +40,7 @@ export function Preparation() {
                 ))}
               </ul>
               <p className="mt-6 text-xs text-ivory-dim/60">
-                Fehlt etwas davon? Kein Problem — wir helfen bei der Beschaffung, das
+                Fehlt etwas davon? Kein Problem, wir helfen bei der Beschaffung, das
                 gehört zu unserem Service dazu.
               </p>
             </div>

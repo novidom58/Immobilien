@@ -6,12 +6,12 @@ const situations = [
   {
     icon: Home,
     name: "Allgemeiner Verkauf",
-    text: "Professionell und zum besten Preis verkaufen — ohne Stress der Selbstvermarktung.",
+    text: "Professionell und zum besten Preis verkaufen, ohne Stress der Selbstvermarktung.",
   },
   {
     icon: HeartCrack,
     name: "Scheidung / Trennung",
-    text: "Neutral und diskret. Faire Bewertung, klare Kommunikation — auch in emotionalen Situationen.",
+    text: "Neutral und diskret. Faire Bewertung, klare Kommunikation, auch in emotionalen Situationen.",
   },
   {
     icon: Scroll,
@@ -26,7 +26,7 @@ const situations = [
   {
     icon: Sunset,
     name: "Verkleinerung im Alter",
-    text: "Wir begleiten Sie sensibel in eine passendere Wohnsituation — auf Ihrem Tempo.",
+    text: "Wir begleiten Sie sensibel in eine passendere Wohnsituation, in Ihrem Tempo.",
   },
   {
     icon: Zap,

@@ -35,7 +35,7 @@ export async function ServiceMap() {
             <p className="mt-6 max-w-md text-balance text-lg text-ivory-dim">
               Von Basel-Stadt über das Baselbiet, Fricktal und
               Schwarzbubenland bis in die Kantone Aargau, Solothurn, Zürich,
-              Zug und die Region Luzern — wir kennen die lokalen Märkte,
+              Zug und die Region Luzern: Wir kennen die lokalen Märkte,
               Preise und Käuferkreise persönlich.
             </p>
             {listings.length > 0 && (

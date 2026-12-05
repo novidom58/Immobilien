@@ -473,7 +473,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-amber-soft">Richtwert heute</div>
                 <div className="mt-2 font-display text-3xl">{formatChf(eigentum.wert.mid)}</div>
                 <div className="mt-1 text-xs text-ink/70">
-                  Spanne {formatChf(eigentum.wert.low)} – {formatChf(eigentum.wert.high)} · {eigentum.typ}, {eigentum.flaeche} m²
+                  Spanne {formatChf(eigentum.wert.low)} bis {formatChf(eigentum.wert.high)} · {eigentum.typ}, {eigentum.flaeche} m²
                 </div>
               </div>
               <div className="rounded-2xl border border-line bg-white p-5">

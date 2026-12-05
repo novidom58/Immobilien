@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BadgeCheck, BellRing, Lock, Sofa } from "lucide-react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
-import { RentVsBuy } from "@/components/sections/RentVsBuy";
 import { WertmonitorForm } from "@/components/sections/WertmonitorForm";
 
 const BUYER = [
@@ -11,25 +10,22 @@ const BUYER = [
   { icon: BellRing, title: "Käufer-Alarm", text: "Passt ein neues Objekt, erfahren Sie es sofort per Mail." },
 ];
 
-/** Mieten oder kaufen? plus die Vorteile für Käufer. */
+/** Vorteile für Käufer. */
 export function BuyerSection() {
   return (
-    <section id="mieten-kaufen" className="scroll-mt-24 bg-ink-2 py-28">
+    <section id="kaeufer" className="scroll-mt-24 bg-ink-2 py-28">
       <div className="mx-auto max-w-7xl px-4 lg:px-10">
         <div className="px-2">
           <SectionLabel>Für Käufer</SectionLabel>
           <h2 className="mt-6 max-w-3xl text-balance font-display text-3xl text-ivory lg:text-5xl">
-            Mieten oder kaufen? <em>Was es wirklich kostet.</em>
+            Als Käufer <em>einen Schritt voraus.</em>
           </h2>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-dim">
-            Monatliche Kosten heute und Ihr Vermögen in 10 Jahren, ehrlich gerechnet. Schieben Sie die Regler auf Ihre Situation.
+            Mit einem kostenlosen Kundenkonto sehen Sie passende Objekte früher und wissen vor der Besichtigung, was Sie sich leisten können.
           </p>
         </div>
-        <div className="mt-10">
-          <RentVsBuy />
-        </div>
 
-        <div className="mt-16 grid gap-4 px-2 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-10 grid gap-4 px-2 sm:grid-cols-2 lg:grid-cols-4">
           {BUYER.map((b) => (
             <div key={b.title} className="rounded-2xl border border-line bg-white p-6">
               <b.icon className="h-6 w-6 text-amber" strokeWidth={1.5} />

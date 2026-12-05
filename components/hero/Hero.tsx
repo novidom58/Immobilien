@@ -61,7 +61,7 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
             href="#leistungen"
             className="rounded-full border border-line bg-ink px-7 py-4 text-sm font-semibold text-ivory transition-colors hover:border-ivory"
           >
-            NoviDom 360° entdecken
+            Unsere Leistungen entdecken
           </a>
         </motion.div>
 

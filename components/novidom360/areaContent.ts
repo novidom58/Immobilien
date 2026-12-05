@@ -55,7 +55,7 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
       { q: "Sehe ich, wo mein Verkauf steht?", a: "Ja. Im Kundenportal sehen Sie jederzeit den aktuellen Schritt, Anfragen und Besichtigungen." },
     ],
     cta: "Gratis-Bewertung anfragen",
-    closing: { title: "Starten wir Ihren Verkauf.", text: "Ein persönliches Bewertungsgespräch mit unserem Team — unverbindlich und kostenlos." },
+    closing: { title: "Starten wir Ihren Verkauf.", text: "Ein persönliches Bewertungsgespräch mit unserem Team, unverbindlich und kostenlos." },
   },
   fin: {
     headline: "Ihre beste Hypothek.",
@@ -80,7 +80,7 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
       { q: "Helfen Sie auch bei Pensionskasse und 3. Säule?", a: "Ja. PK-Vorbezug oder Verpfändung, 3a-Optimierung und die steuerliche Planung koordinieren wir von Anfang an mit." },
     ],
     cta: "Kostenlose Beratung anfragen",
-    closing: { title: "Klären wir Ihre Finanzierung.", text: "Ein kurzes Gespräch genügt für eine erste Einschätzung — unverbindlich und kostenlos." },
+    closing: { title: "Klären wir Ihre Finanzierung.", text: "Ein kurzes Gespräch genügt für eine erste Einschätzung, unverbindlich und kostenlos." },
   },
   umbau: {
     headline: "Umbauen mit Plan.",
@@ -127,6 +127,6 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
       { q: "Braucht es eine Lebensversicherung für die Hypothek?", a: "Nicht zwingend, aber sie schützt Ihre Familie, wenn ein Einkommen wegfällt und die Hypothek sonst nicht mehr tragbar wäre." },
     ],
     cta: "Versicherung besprechen",
-    closing: { title: "Sichern wir Ihr Zuhause ab.", text: "Wir prüfen Ihre bestehenden Policen und zeigen, wo Lücken sind — unverbindlich und kostenlos." },
+    closing: { title: "Sichern wir Ihr Zuhause ab.", text: "Wir prüfen Ihre bestehenden Policen und zeigen, wo Lücken sind, unverbindlich und kostenlos." },
   },
 };

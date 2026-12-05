@@ -32,8 +32,8 @@ export function CookieConsent() {
     <div className="fixed inset-x-0 bottom-0 z-[60] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl border border-line bg-ink-2/95 p-5 shadow-2xl shadow-black/50 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ivory-dim">
-          Wir verwenden nur technisch notwendige Cookies sowie — mit Ihrer
-          Einwilligung — Cookies zur Verbesserung dieser Website. Details in
+          Wir verwenden nur technisch notwendige Cookies sowie, mit Ihrer
+          Einwilligung, Cookies zur Verbesserung dieser Website. Details in
           unserer{" "}
           <Link href="/datenschutz" className="text-amber-soft underline underline-offset-4">
             Datenschutzerklärung

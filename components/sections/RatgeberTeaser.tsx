@@ -77,7 +77,7 @@ export function RatgeberTeaser() {
               <span className="text-amber-soft">Immobilienverkaufs in der Schweiz.</span>
             </h2>
             <p className="mt-5 max-w-md text-balance text-lg text-ivory-dim">
-              Die wichtigsten Schritte, Entscheidungen und Fehler — kompakt
+              Die wichtigsten Schritte, Entscheidungen und Fehler, kompakt
               erklärt.
             </p>
 

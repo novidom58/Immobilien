@@ -65,7 +65,7 @@ export async function GET(request: Request) {
     const { error: sendError } = await resend.emails.send({
       from: REPORT_FROM,
       to: email,
-      subject: `Ihr Wochenbericht — ${listing.address}, ${listing.city}`,
+      subject: `Ihr Wochenbericht: ${listing.address}, ${listing.city}`,
       text: [
         `Guten Morgen`,
         ``,

@@ -974,3 +974,42 @@ create policy "listing_deals_staff_own" on listing_deals for select
     bringer = public.my_berater()
     or exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater())
   );
+
+-- ---------------------------------------------------------------------
+-- Verkaufsmandat online unterschreiben: NoviDom legt das Mandat ins
+-- Kundenportal, der Kunde unterschreibt dort (Name, Unterschrift, Häkchen).
+-- Unterschreiben läuft nur über /api/mandat/unterschreiben (Service-Key),
+-- Kunden können ihr Mandat nur lesen. Das PDF liegt unter mandate/<user>/
+-- im Bucket kunden-dokumente und wird nur per befristetem Link gezeigt.
+-- ---------------------------------------------------------------------
+create table if not exists mandate (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  customer_id uuid references customers (id) on delete set null,
+  listing_id uuid references listings (id) on delete set null,
+  berater text,
+  objekt text not null,
+  preis_chf integer,
+  provision_pct numeric,
+  provision_min_chf integer,
+  laufzeit_monate integer not null default 6,
+  exklusiv boolean not null default true,
+  vereinbarungen text,
+  storage_path text,
+  status text not null default 'offen' check (status in ('offen', 'unterschrieben', 'zurueckgezogen')),
+  created_at timestamptz not null default now(),
+  signed_at timestamptz,
+  signed_name text,
+  signed_ip text,
+  signed_ua text,
+  signed_hash text,
+  signatur_png text
+);
+alter table mandate enable row level security;
+drop policy if exists "mandate_own_select" on mandate;
+create policy "mandate_own_select" on mandate for select using (user_id = auth.uid());
+drop policy if exists "mandate_admin_all" on mandate;
+create policy "mandate_admin_all" on mandate for all using (public.is_admin());
+drop policy if exists "mandate_staff_select" on mandate;
+create policy "mandate_staff_select" on mandate for select
+  using (public.my_berater() is not null and berater = public.my_berater());

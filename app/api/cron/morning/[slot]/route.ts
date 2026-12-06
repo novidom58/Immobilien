@@ -149,6 +149,22 @@ export async function GET(request: Request, { params }: { params: Promise<{ slot
       .map((l) => ({ l, tage: saleDeadlineProgress(l.activated_at as string, (l.sale_deadline_months as number) ?? 4).remainingDays }))
       .filter((x) => x.tage <= 14)
       .sort((a, b) => a.tage - b.tage);
+    // Mandate, die seit mehr als 3 Tagen im Portal auf die Unterschrift warten
+    const { data: offeneMandate } = await admin
+      .from("mandate")
+      .select("objekt, berater, created_at")
+      .eq("status", "offen")
+      .lt("created_at", new Date(Date.now() - 3 * 86_400_000).toISOString());
+    if (offeneMandate?.length) {
+      sections.push(
+        `MANDATE WARTEN AUF UNTERSCHRIFT (${offeneMandate.length})`,
+        ...offeneMandate.map(
+          (m) => `• ${m.objekt}${m.berater ? ` [${m.berater}]` : ""}: seit ${Math.floor((Date.now() - new Date(m.created_at as string).getTime()) / 86_400_000)} Tagen`
+        ),
+        "Kurz anrufen und beim Unterschreiben helfen.",
+        ""
+      );
+    }
     if (ablauf.length) {
       sections.push(
         `MANDATE LAUFEN BALD AB (${ablauf.length})`,

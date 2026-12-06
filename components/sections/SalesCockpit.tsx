@@ -21,7 +21,7 @@ export function SalesCockpit() {
               anschaut und wer eine Besichtigung wünscht, inklusive aller Dokumente an einem Ort.
             </p>
             <p className="mt-4 max-w-md text-balance text-ivory-dim">
-              Volle Transparenz, ohne nachfragen zu müssen. Auf dem Handy so einfach wie Ihre Bank-App. Sie erhalten Ihren Zugang automatisch mit Start Ihres
+              Volle Transparenz, ohne nachfragen zu müssen. Auf dem Handy so einfach wie Ihre Bank-App. Auch das Verkaufsmandat unterschreiben Sie dort online. Sie erhalten Ihren Zugang automatisch mit Start Ihres
               Verkaufsmandats.
             </p>
 

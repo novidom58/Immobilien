@@ -65,11 +65,11 @@ export default async function PlanerPage({ params }: { params: Promise<{ id: str
       <Link href="/dashboard#t-planer" className="text-[13px] font-semibold text-amber">
         ← Alle Grundrisse
       </Link>
-      <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#66717d]">
+      <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-ivory-dim">
         Alle Masse stimmen. Ziehen Sie Möbel an ihren Platz und sehen Sie, wie Ihr Leben hier aussehen würde.
         {realPlan ? " Massstabsgetreu auf dem echten Grundriss des Objekts." : " Dies ist ein Beispielplan."}
       </p>
-      <div className="mt-4 rounded-2xl border border-[#e3e0d9] bg-white p-3 sm:p-4">
+      <div className="mt-4 rounded-2xl border border-line bg-white p-3 sm:p-4">
         <FloorPlanner plan={floorPlan} listing={listing} initialItems={sanitizeItems(saved)} />
       </div>
     </PortalShell>

@@ -1,6 +1,7 @@
 "use client";
 
 import { AdminPolicyForm } from "@/components/admin/AdminPolicyForm";
+import { AdminMandatePanel } from "@/components/admin/AdminMandatePanel";
 import { BankDocsRequest } from "@/components/admin/BankDocsRequest";
 import { PortalSnapshotPanel } from "@/components/admin/PortalSnapshotPanel";
 import { useState } from "react";
@@ -256,6 +257,7 @@ export function CustomerDetailModal({
             </div>
             <PortalSnapshotPanel key={snapshotKey} customerId={customer.id} />
             {customer.portal_user_id && <AdminPolicyForm customerId={customer.id} onSaved={() => setSnapshotKey((k) => k + 1)} />}
+            {customer.portal_user_id && <AdminMandatePanel customerId={customer.id} defaultObjekt={(customer.listing ? `${customer.listing.address}${customer.listing.city ? `, ${customer.listing.city}` : ""}` : customer.address) ?? undefined} />}
           </div>
 
           <div className="modal-section">

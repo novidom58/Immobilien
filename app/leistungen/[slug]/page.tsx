@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Building2, Calculator, Coins, Flame, Hammer, Home, KeyRound, LifeBuoy, RefreshCw, Search, ShieldCheck, TrendingUp, User } from "lucide-react";
+import { BadgeCheck, Building2, Calculator, Coins, Flame, Hammer, KeyRound, LifeBuoy, RefreshCw, Search, ShieldCheck, TrendingUp, User } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -15,7 +15,6 @@ import { AreaFaq, OtherAreas } from "@/components/leistungen/AreaParts";
 import { FinanzierenContent } from "@/components/leistungen/FinanzierenContent";
 import { Giraffe360Showcase } from "@/components/leistungen/Giraffe360Showcase";
 import { UmbauContent } from "@/components/leistungen/UmbauContent";
-import { FinanzHero } from "@/components/leistungen/FinanzHero";
 import { ZinsBarometer } from "@/components/leistungen/ZinsBarometer";
 import { RenovationHero } from "@/components/leistungen/RenovationHero";
 import { ProtectionVisual } from "@/components/leistungen/ProtectionVisual";
@@ -46,12 +45,12 @@ const TILES: Record<"kauf" | "fin" | "vers" | "umbau", AreaTile[]> = {
     { icon: KeyRound, title: "Suchprofil anlegen", text: "Passende Objekte früher sehen", href: "/login?redirect=/dashboard" },
   ],
   fin: [
-    { icon: Home, title: "Neue Hypothek", text: "Für Wohnung oder Haus", href: "#analyse" },
-    { icon: RefreshCw, title: "Verlängerung", text: "Hypothek läuft aus oder Bankwechsel", href: "#analyse" },
-    { icon: TrendingUp, title: "Aufstockung", text: "Mehr Hypothek für Umbau", href: "#analyse" },
+    { icon: Calculator, title: "Analyse starten", text: "Kostenlos, Rückruf innert 24 Stunden", href: "#kontakt" },
+    { icon: TrendingUp, title: "Zinsbarometer", text: "Aktuelle Richtzinsen", href: "#zinsen" },
+    { icon: RefreshCw, title: "SARON-Alarm", text: "Meldung, wenn Ihre Grenze erreicht ist", href: "#saron" },
   ],
   vers: [
-    { icon: User, title: "Privatperson", text: "Hausrat, Haftpflicht, Vorsorge", href: "#situation" },
+    { icon: User, title: "Privatperson", text: "Hausrat, Haftpflicht, Vorsorge", href: "#ringe" },
     { icon: ShieldCheck, title: "Eigentümer", text: "Gebäude und Bauherren", href: "#deckungen" },
     { icon: Building2, title: "KMU", text: "Betrieb und Geschäftsliegenschaft", href: "#kmu" },
     { icon: LifeBuoy, title: "Schaden melden", text: "Wir helfen sofort", href: "#schaden" },
@@ -144,10 +143,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
         {/* Bild pro Bereich: Finanzieren mit Basel und Schnell-Check, Umbau als Sanierung eines bestehenden Hauses, Versicherung als Schutzschichten, Verkaufen als Flug übers Quartier */}
         {area.id === "fin" ? (
-          <>
-            <FinanzHero />
-            <ZinsBarometer />
-          </>
+          <ZinsBarometer />
         ) : area.id === "umbau" ? (
           <RenovationHero />
         ) : area.id === "vers" ? (

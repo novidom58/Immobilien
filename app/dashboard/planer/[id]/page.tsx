@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { FloorPlanner } from "@/components/portal/FloorPlanner";
-import { Logo } from "@/components/ui/Logo";
+import { PortalShell, type PortalTab } from "@/components/portal/bank/PortalShell";
 import { planFor, planFromImage, sanitizeItems, type FloorPlan } from "@/lib/floorplan";
 import { asDetails } from "@/lib/listingDetails";
 
@@ -50,28 +50,28 @@ export default async function PlanerPage({ params }: { params: Promise<{ id: str
   const { data: plan } = await supabase.from("customer_plans").select("layouts").eq("user_id", user.id).maybeSingle();
   const saved = (plan?.layouts as Record<string, { items?: unknown }> | null)?.[id]?.items;
 
+  const tabs: PortalTab[] = [
+    { id: "uebersicht", label: "Übersicht", title: "Übersicht" },
+    { id: "immobilie", label: "Immobilie", title: "Meine Immobilie" },
+    { id: "kaufen", label: "Kaufen", title: "Kaufen" },
+    { id: "planer", label: "Planer", title: "Grundriss-Planer" },
+    { id: "mehr", label: "Mehr", title: "Mehr" },
+  ];
+  const fullName = String(user.user_metadata?.full_name ?? "").trim();
+  const initials = (fullName ? fullName.split(/\s+/).slice(0, 2).map((w) => w[0]).join("") : (user.email ?? "N")[0]).toUpperCase();
+
   return (
-    <main className="min-h-svh bg-ink px-4 py-8 sm:px-6 lg:px-10">
-      <div className="mx-auto max-w-6xl">
-        <div className="flex items-center justify-between">
-          <Link href="/" aria-label="NoviDom Startseite">
-            <Logo className="h-8 w-auto" />
-          </Link>
-          <Link href="/dashboard#planer" className="text-sm text-ivory-dim underline underline-offset-4">
-            ← Zurück zum Kundenportal
-          </Link>
-        </div>
-        <h1 className="mt-6 font-display text-3xl text-ivory lg:text-4xl">
-          {listing.title} <em>einrichten</em>
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ivory-dim">
-          Alle Masse stimmen. Ziehen Sie Möbel an ihren Platz und sehen Sie, wie Ihr Leben hier aussehen würde.
-          {realPlan ? " Massstabsgetreu auf dem echten Grundriss des Objekts." : " Dies ist ein Beispielplan."}
-        </p>
-        <div className="mt-6">
-          <FloorPlanner plan={floorPlan} listing={listing} initialItems={sanitizeItems(saved)} />
-        </div>
+    <PortalShell tabs={tabs} initials={initials} email={user.email} standaloneActive="planer" standaloneTitle={`${listing.title} einrichten`}>
+      <Link href="/dashboard#t-planer" className="text-[13px] font-semibold text-amber">
+        ← Alle Grundrisse
+      </Link>
+      <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-[#66717d]">
+        Alle Masse stimmen. Ziehen Sie Möbel an ihren Platz und sehen Sie, wie Ihr Leben hier aussehen würde.
+        {realPlan ? " Massstabsgetreu auf dem echten Grundriss des Objekts." : " Dies ist ein Beispielplan."}
+      </p>
+      <div className="mt-4 rounded-2xl border border-[#e3e0d9] bg-white p-3 sm:p-4">
+        <FloorPlanner plan={floorPlan} listing={listing} initialItems={sanitizeItems(saved)} />
       </div>
-    </main>
+    </PortalShell>
   );
 }

@@ -2,25 +2,6 @@ import { ArrowRight, Briefcase, FileUp, LifeBuoy, ShieldCheck } from "lucide-rea
 import { SPARTEN_KMU } from "@/lib/policies";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 
-const SITUATIONS = [
-  {
-    title: "Ich kaufe",
-    items: ["Gebäudeversicherung ab Eigentumsübertragung", "Hausrat neu bewerten", "Risiko-Lebensversicherung für die Hypothek"],
-  },
-  {
-    title: "Ich baue um",
-    items: ["Bauherrenhaftpflicht", "Bauwesenversicherung"],
-  },
-  {
-    title: "Ich wohne im Eigentum",
-    items: ["Unterversicherung vermeiden", "Glas- und Gebäudewasser prüfen", "Erdbeben-Deckung abwägen"],
-  },
-  {
-    title: "Ich vermiete",
-    items: ["Gebäudehaftpflicht als Vermieter", "Hausrat bleibt Sache der Mieter"],
-  },
-];
-
 // Was im Schadenfall zuerst zählt, in dieser Reihenfolge
 const SCHADEN = [
   { title: "Sicherheit zuerst", text: "Menschen in Sicherheit bringen, bei Feuer 118, bei Verletzten 144 anrufen." },
@@ -71,31 +52,9 @@ const COVERAGE = [
 export function VersicherungContent() {
   return (
     <>
-      <section id="situation" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-24 lg:px-10">
-        <SectionLabel>Ihre Situation</SectionLabel>
-        <h2 className="mb-10 mt-6 text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
-          Was Sie jetzt <span className="text-amber-soft">wirklich brauchen.</span>
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {SITUATIONS.map((s) => (
-            <div key={s.title} className="rounded-2xl border border-line bg-white p-6">
-              <div className="font-display text-xl text-ivory">{s.title}</div>
-              <ul className="mt-4 grid gap-2.5">
-                {s.items.map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm leading-snug text-ivory-dim">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-amber" strokeWidth={1.5} />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </section>
-
       <section id="deckungen" className="scroll-mt-24 bg-ink-2 py-24">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
-          <SectionLabel>Deckungen im Überblick</SectionLabel>
+          <SectionLabel>Begriffe</SectionLabel>
           <h2 className="mb-10 mt-6 text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
             Rund ums Wohneigentum <span className="text-amber-soft">verständlich erklärt.</span>
           </h2>

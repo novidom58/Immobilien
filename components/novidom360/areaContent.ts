@@ -76,8 +76,7 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
     headline: "Ihre beste Hypothek.",
     accent: "Persönlich.",
     intro:
-      "Mit unserem Partner HypoCasa vergleichen wir über 50 Banken, Versicherungen und Pensionskassen und finden die beste Lösung für Sie. Von der ersten Anfrage bis zum Notartermin. Persönlich, neutral und kostenlos.",
-    theme: "hypocasa",
+      "Dank dem unabhängigen Vergleich von über 50 Banken, Versicherungen und Pensionskassen findet unser Partner HypoCasa für Sie die beste Lösung. Von der ersten Anfrage bis zum Notartermin. Persönlich, neutral und kostenlos.",
     image: "/images/novidom-holzhaus.webp",
     benefits: [
       { title: "Viele Anbieter, ein Vergleich", text: "Statt bei jeder Bank einzeln anzufragen, holen wir die Offerten für Sie ein und vergleichen sie verständlich." },

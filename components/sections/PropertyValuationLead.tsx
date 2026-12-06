@@ -39,6 +39,17 @@ export function PropertyValuationLead() {
   // Herkunft aus Kurzlinks wie /bewertung?q=instagram
   const quelleRef = useRef<string | null>(null);
 
+  // Adresse aus dem Einstiegsfeld (Startseite oder Verkaufsseite) übernehmen
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("nd-bewertung-adresse");
+      const field = formRef.current?.querySelector<HTMLInputElement>('input[name="address"]');
+      if (saved && field && !field.value) field.value = saved;
+    } catch {
+      // ohne Speicher einfach leer lassen
+    }
+  }, []);
+
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("quelle");
     if (!q) return;

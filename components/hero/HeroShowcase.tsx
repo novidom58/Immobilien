@@ -5,17 +5,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 
-// Gezackter Siegelrand mit 28 Zacken, einmal beim Laden berechnet.
-const STAR_PATH = (() => {
-  const spikes = 28;
-  const points: string[] = [];
-  for (let i = 0; i < spikes * 2; i++) {
-    const r = i % 2 === 0 ? 98 : 88;
-    const a = (Math.PI * i) / spikes;
-    points.push(`${(Math.sin(a) * r).toFixed(2)},${(-Math.cos(a) * r).toFixed(2)}`);
-  }
-  return `M${points.join("L")}Z`;
-})();
 
 export type ShowcaseItem = {
   id: string;
@@ -47,6 +36,24 @@ export function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
 
   return (
     <div className="relative">
+      {/* Provisions-Band: ruhig und klar, führt zum Rechner weiter unten */}
+      <a
+        href="#kommission"
+        className="group mb-4 flex flex-col items-center gap-3 rounded-2xl bg-night px-6 py-5 text-center transition-shadow hover:shadow-[0_18px_40px_-18px_rgba(25,27,29,0.6)] sm:flex-row sm:justify-between sm:px-8 sm:text-left"
+      >
+        <span className="flex flex-col items-center gap-1 sm:flex-row sm:items-baseline sm:gap-4">
+          <span className="font-mono text-[11px] uppercase tracking-[0.22em] text-[#d9b27a]">Provision</span>
+          <span className="font-display text-2xl font-semibold text-ink sm:text-3xl">
+            ab <span className="text-[#d9b27a]">0.95 %</span>
+          </span>
+          <span className="text-sm text-ink/70">
+            statt üblich <span className="line-through decoration-ink/50">2 bis 3 %</span> · nur im Erfolgsfall
+          </span>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#d9b27a] px-5 py-2.5 text-sm font-semibold text-night transition-colors group-hover:bg-ink">
+          Ersparnis berechnen <span aria-hidden>→</span>
+        </span>
+      </a>
       <div className="relative aspect-[4/3] overflow-hidden rounded-[28px] bg-ink-3 shadow-[0_30px_80px_-30px_rgba(41,37,27,0.35)] sm:aspect-[16/8]">
         <AnimatePresence initial={false}>
           <motion.div
@@ -105,44 +112,6 @@ export function HeroShowcase({ items }: { items: ShowcaseItem[] }) {
         </div>
       </div>
 
-      {/* Provisions-Siegel: bewusst gross und verspielt, das Hauptargument */}
-      <motion.div
-        className="absolute -top-8 right-2 z-10 sm:-top-16 sm:right-8"
-        initial={{ scale: 0, rotate: -40 }}
-        animate={{ scale: 1, rotate: -8 }}
-        transition={{ type: "spring", stiffness: 260, damping: 10, delay: 1.6 }}
-      >
-        <Link
-          href="/leistungen/kaufen-verkaufen#kommission"
-          aria-label="Ab nur 0.95% Provision statt der üblichen 2 bis 3%"
-          className="group relative flex h-24 w-24 items-center justify-center transition-transform hover:scale-110 motion-safe:animate-[nd-wiggle_7s_ease-in-out_3.5s_infinite] sm:h-48 sm:w-48"
-        >
-          {/* Pulsierende Wellen hinter dem Siegel */}
-          <span aria-hidden className="absolute inset-3 rounded-full bg-amber motion-safe:animate-[nd-pulse_2.6s_ease-out_infinite]" />
-          <span aria-hidden className="absolute inset-3 rounded-full bg-amber motion-safe:animate-[nd-pulse_2.6s_ease-out_1.3s_infinite]" />
-          {/* Gezackter Rand, dreht langsam */}
-          <svg
-            aria-hidden
-            viewBox="-100 -100 200 200"
-            className="absolute inset-0 h-full w-full drop-shadow-[0_18px_30px_rgba(143,106,57,0.55)] motion-safe:animate-[spin_24s_linear_infinite]"
-          >
-            <path d={STAR_PATH} className="fill-amber" />
-            <circle r="80" fill="none" stroke="white" strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="3 5" />
-          </svg>
-          {/* Glanz, der über das Siegel streicht */}
-          <span aria-hidden className="absolute inset-[14%] overflow-hidden rounded-full">
-            <span className="absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/45 to-transparent motion-safe:animate-[nd-shine_4.5s_ease-in-out_2.5s_infinite]" />
-          </span>
-          <span className="relative flex flex-col items-center text-center text-white">
-            <span className="text-[8px] font-semibold uppercase tracking-[0.25em] text-white/90 sm:text-xs">ab nur</span>
-            <span className="font-display text-[1.55rem] font-semibold leading-none tracking-tight sm:text-[2.9rem]">0.95%</span>
-            <span className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.18em] sm:text-xs">Provision</span>
-            <span className="mt-1 rounded-full bg-white px-1.5 py-0.5 text-[8px] font-semibold text-amber sm:px-2 sm:text-xs">
-              statt <span className="line-through decoration-2">2 bis 3%</span>
-            </span>
-          </span>
-        </Link>
-      </motion.div>
     </div>
   );
 }

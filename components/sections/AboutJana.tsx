@@ -6,7 +6,7 @@ import { Reveal } from "@/lib/reveal";
 const competences = ["Immobilienverkauf", "Bewertung", "Finanzierung", "Vermarktung"];
 
 // Team auf der Website (Fotos folgen). Peter Hohler kommt später dazu.
-const PEOPLE = [
+export const PEOPLE = [
   {
     name: "Walter Binggeli",
     role: "Geschäftsführer · VR-Präsident",

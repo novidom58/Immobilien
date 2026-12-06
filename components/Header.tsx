@@ -9,11 +9,11 @@ import { Logo } from "@/components/ui/Logo";
 // Die Leistungen direkt in der Navigation: Kunden suchen nach dem, was sie
 // vorhaben, nicht nach «NoviDom 360°». Der Käufer-Radar bleibt auf der Startseite.
 const links = [
-  { href: "/immobilien", label: "Immobilien" },
-  { href: "/leistungen/kaufen-verkaufen", label: "Verkaufen" },
-  { href: "/leistungen/umbauen", label: "Umbauen" },
+  { href: "/leistungen/verkaufen", label: "Verkaufen" },
+  { href: "/leistungen/kaufen", label: "Kaufen" },
   { href: "/leistungen/finanzieren", label: "Finanzieren" },
   { href: "/leistungen/versichern", label: "Versichern" },
+  { href: "/leistungen/umbauen", label: "Umbauen" },
   { href: "/#ueber-uns", label: "Über uns" },
 ];
 

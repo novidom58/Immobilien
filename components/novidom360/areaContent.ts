@@ -14,7 +14,8 @@ export type AreaContact = {
 };
 
 export const AREA_CONTACTS: Record<AreaId, AreaContact> = {
-  kv: { name: "", role: "Kauf & Verkauf", email: "verkaufen@novidom-immo.ch" },
+  kv: { name: "", role: "Verkauf", email: "verkaufen@novidom-immo.ch" },
+  kauf: { name: "", role: "Kauf", email: "verkaufen@novidom-immo.ch" },
   fin: { name: "", role: "Finanzierung", email: "verkaufen@novidom-immo.ch" },
   umbau: { name: "", role: "Umbau & Renovation", email: "verkaufen@novidom-immo.ch" },
   vers: { name: "", role: "Versicherung", email: "verkaufen@novidom-immo.ch" },
@@ -38,8 +39,8 @@ export type AreaContent = {
 
 export const AREA_CONTENT: Record<AreaId, AreaContent> = {
   kv: {
-    headline: "Verkaufen zum besten Preis.",
-    accent: "Kaufen ohne Umwege.",
+    headline: "Ihre Immobilie verkaufen.",
+    accent: "Mit Bankwissen, persönlich begleitet.",
     intro:
       "Von der bankanerkannten Bewertung über die Vermarktung bis zum Notartermin: ein persönlicher Ansprechpartner, ein klarer Ablauf und eine faire Provision ab 0.95%.",
     image: "/images/novidom-holzhaus.webp",
@@ -56,6 +57,20 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
     ],
     cta: "Gratis-Bewertung anfragen",
     closing: { title: "Starten wir Ihren Verkauf.", text: "Ein persönliches Bewertungsgespräch mit unserem Team, unverbindlich und kostenlos." },
+  },
+  kauf: {
+    headline: "Ihr neues Zuhause finden.",
+    accent: "Und wissen, was drinliegt.",
+    intro:
+      "Passende Objekte oft vor den Portalen sehen, die eigene Kaufkraft vorab kennen und bei der Besichtigung schon wissen, ob die Finanzierung steht.",
+    image: "/images/novidom-holzhaus.webp",
+    benefits: [],
+    faq: [
+      { q: "Was kostet mich das Kundenkonto?", a: "Nichts. Das Konto ist kostenlos und jederzeit löschbar." },
+      { q: "Muss ich meine Finanzierung über euch machen?", a: "Nein. Wir prüfen auf Wunsch Ihre Kaufkraft. Wo Sie finanzieren, entscheiden Sie." },
+    ],
+    cta: "Suchprofil anlegen",
+    closing: { title: "Sagen Sie uns, was Sie suchen.", text: "Wir melden uns, sobald ein passendes Objekt kommt, oft bevor es auf den Portalen erscheint." },
   },
   fin: {
     headline: "Ihre beste Hypothek.",

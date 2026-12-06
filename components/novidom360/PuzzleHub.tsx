@@ -41,12 +41,12 @@ function piecePath(a0: number, a1: number) {
   ].join(" ");
 }
 
-// Reihenfolge wie auf der Uhr ab 12 Uhr: 01 oben rechts, 02 unten rechts,
-// 03 unten links, 04 oben links (siehe AREAS).
+// Reihenfolge wie auf der Uhr ab 12 Uhr im Uhrzeigersinn (siehe AREAS).
+const STEP = 360 / AREAS.length;
 const PIECES = AREAS.map((area, i) => {
-  const a0 = i * 90;
-  const a1 = a0 + 90;
-  const mid = a0 + 45;
+  const a0 = i * STEP;
+  const a1 = a0 + STEP;
+  const mid = a0 + STEP / 2;
   const rad = ((mid - 90) * Math.PI) / 180;
   return {
     area,
@@ -181,7 +181,7 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
                 onPointerLeave={() => setHovered(null)}
                 onFocus={() => {
                   setHovered(i);
-                  turnKeyTo(i * 90 + 45);
+                  turnKeyTo(i * STEP + STEP / 2);
                 }}
                 onBlur={() => setHovered(null)}
                 className="cursor-pointer outline-none"

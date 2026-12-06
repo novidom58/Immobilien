@@ -8,6 +8,6 @@ import { NextResponse } from "next/server";
 export function GET(request: Request) {
   const url = new URL(request.url);
   const q = (url.searchParams.get("q") ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 40);
-  const target = new URL(`/leistungen/kaufen-verkaufen${q ? `?quelle=${q}` : ""}#wertmonitor`, url.origin);
+  const target = new URL(`/wertmonitor${q ? `?quelle=${q}` : ""}#wertmonitor`, url.origin);
   return NextResponse.redirect(target, 307);
 }

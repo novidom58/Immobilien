@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, User, Users } from "lucide-react";
+import { User, Users } from "lucide-react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { ValuationField } from "@/components/hero/HeroEntry";
-import { PEOPLE } from "@/components/sections/AboutJana";
 
 
 /** Einstieg der Verkaufsseite: nur für Verkäufer, mit Bewertungsfeld. */
@@ -83,38 +82,6 @@ export function SellNiche() {
             </div>
           ))}
         </div>
-      </div>
-    </section>
-  );
-}
-
-/** Team. Kundenstimmen kommen dazu, sobald es echte Google-Bewertungen gibt. */
-export function SellTeam() {
-  return (
-    <section className="bg-ink-2 py-28 lg:py-32">
-      <div className="mx-auto max-w-7xl px-6 lg:px-10">
-        <SectionLabel>Unser Team</SectionLabel>
-        <h2 className="mt-6 max-w-3xl text-balance font-display text-3xl text-ivory lg:text-5xl">
-          Menschen, <em>keine Hotline.</em>
-        </h2>
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {PEOPLE.map((p) => (
-            <div key={p.name} className="rounded-2xl border border-line bg-white p-5">
-              <div className="flex aspect-[4/5] items-center justify-center rounded-xl bg-ink-3 font-display text-4xl text-ivory/25">
-                {p.name
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
-              </div>
-              <div className="mt-4 font-display text-lg text-ivory">{p.name}</div>
-              <div className="mt-1 font-mono text-[10px] uppercase tracking-[0.16em] text-amber">{p.role}</div>
-            </div>
-          ))}
-        </div>
-
-        <Link href="/immobilien" className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-ivory hover:text-amber">
-          Unsere Objekte ansehen <ArrowRight className="h-4 w-4" />
-        </Link>
       </div>
     </section>
   );

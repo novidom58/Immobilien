@@ -20,7 +20,7 @@ import { ZinsBarometer } from "@/components/leistungen/ZinsBarometer";
 import { RenovationHero } from "@/components/leistungen/RenovationHero";
 import { ProtectionVisual } from "@/components/leistungen/ProtectionVisual";
 import { VersicherungContent } from "@/components/leistungen/VersicherungContent";
-import { SellHero, SellNiche, SellTeam } from "@/components/leistungen/SellSections";
+import { SellHero, SellNiche } from "@/components/leistungen/SellSections";
 import { AreaHero, type AreaTile } from "@/components/leistungen/AreaHero";
 import { BuyerSection } from "@/components/sections/BuyerAndOwnerSections";
 import { FeaturedListings } from "@/components/sections/FeaturedListings";
@@ -128,7 +128,6 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <Giraffe360Showcase />
           <SalesCockpit />
           <SellNiche />
-          <SellTeam />
           <FinalCta title={content.closing.title} text={content.closing.text} topic={area.title} />
         </main>
         <Footer />

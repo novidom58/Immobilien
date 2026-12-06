@@ -13,6 +13,7 @@ import { OFFMARKET_HOURS } from "@/lib/offmarket";
 import { sendBuyerAlerts } from "@/lib/buyerAlert";
 import { sendSaronAlarm } from "@/lib/saronAlarm";
 import { authErrorText } from "@/lib/authErrors";
+import { mailMandatBereit } from "@/lib/mandat";
 
 const VALID_STATUS = ["active", "reserved", "sold", "draft"] as const;
 const VALID_TYPES = ["Haus", "Wohnung", "Stockwerkeigentum", "Rendite", "Andere"] as const;
@@ -1728,4 +1729,89 @@ export async function mergeCustomers(keepId: string, removeId: string): Promise<
   revalidatePath("/admin/kunden");
   revalidatePath("/admin/kunden/doppelte");
   return { error: null };
+}
+
+/**
+ * Verkaufsmandat ins Kundenportal legen. Der Kunde bekommt eine Mail und
+ * unterschreibt im Portal. Mitarbeitende nur bei eigenen Kunden.
+ */
+export async function createMandat(customerId: string, formData: FormData) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const { data: customer } = await supabase
+    .from("customers")
+    .select("id, full_name, email, berater, listing_id, portal_user_id")
+    .eq("id", customerId)
+    .maybeSingle();
+  if (!customer) return { error: "Kunde nicht gefunden oder keine Berechtigung." };
+  const userId = customer.portal_user_id as string | null;
+  if (!userId) return { error: "Der Kunde hat noch kein Portal-Konto. Zuerst ein Konto anlegen oder verknüpfen." };
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) return { error: "Service-Key fehlt." };
+  const admin = createSupabaseClient(url, key);
+
+  const text = (k: string) => String(formData.get(k) ?? "").trim();
+  const num = (k: string) => {
+    const n = Number(text(k).replace(/['’\s]/g, "").replace(",", "."));
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
+  const objekt = text("objekt");
+  if (!objekt) return { error: "Bitte das Objekt angeben." };
+
+  let storagePath: string | null = null;
+  const file = formData.get("file");
+  if (file instanceof File && file.size > 0) {
+    if (file.size > 15 * 1024 * 1024) return { error: "Datei grösser als 15 MB." };
+    if (file.type && file.type !== "application/pdf") return { error: "Bitte das Mandat als PDF hochladen." };
+    storagePath = `mandate/${userId}/mandat-${Date.now()}.pdf`;
+    const { error: upError } = await admin.storage.from("kunden-dokumente").upload(storagePath, file, { contentType: "application/pdf" });
+    if (upError) return { error: `Upload fehlgeschlagen: ${upError.message}` };
+  }
+
+  const preis = num("preis_chf");
+  const minimum = num("provision_min_chf");
+  const { error } = await admin.from("mandate").insert({
+    user_id: userId,
+    customer_id: customer.id,
+    listing_id: (customer.listing_id as string | null) ?? null,
+    berater: (customer.berater as string | null) ?? null,
+    objekt,
+    preis_chf: preis ? Math.round(preis) : null,
+    provision_pct: num("provision_pct"),
+    provision_min_chf: minimum ? Math.round(minimum) : null,
+    laufzeit_monate: Math.round(num("laufzeit_monate") ?? 6),
+    exklusiv: formData.get("exklusiv") === "on",
+    vereinbarungen: text("vereinbarungen") || null,
+    storage_path: storagePath,
+  });
+  if (error) return { error: error.message.includes("mandate") ? "Bitte zuerst in Supabase das SQL «Verkaufsmandat online» ausführen." : error.message };
+
+  const mailed = customer.email ? await mailMandatBereit(customer.email as string, (customer.full_name as string | null) ?? null) : false;
+  await supabase
+    .from("customer_activity")
+    .insert({ customer_id: customerId, type: "notiz", text: `Verkaufsmandat ins Portal gelegt${mailed ? ", Kunde per Mail benachrichtigt" : " (keine Mail verschickt)"}` });
+  return { error: null, mailed };
+}
+
+/** Offenes Mandat zurückziehen (z.B. falsche Angaben). Unterschriebene bleiben. */
+export async function withdrawMandat(mandatId: string) {
+  const { supabase, error: authError } = await requireAdmin();
+  if (!supabase) return { error: authError };
+  const { error } = await supabase.from("mandate").update({ status: "zurueckgezogen" }).eq("id", mandatId).eq("status", "offen");
+  return { error: error?.message ?? null };
+}
+
+/** Mandate eines Kunden für die Kundenakte (Status, Unterschrift). */
+export async function listMandate(customerId: string) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError, rows: [] };
+  const { data, error } = await supabase
+    .from("mandate")
+    .select("id, objekt, status, created_at, signed_at, signed_name, provision_pct, laufzeit_monate")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false });
+  if (error) return { error: error.message.includes("mandate") ? "SQL «Verkaufsmandat online» noch nicht ausgeführt." : error.message, rows: [] };
+  return { error: null, rows: data ?? [] };
 }

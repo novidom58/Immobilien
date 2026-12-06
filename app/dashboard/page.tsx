@@ -5,7 +5,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { Eye, Scan, FileDown, CalendarCheck, FileText, Hammer, Heart, Landmark, Mail, MessageSquare, Sofa, ShieldCheck, BookOpen, Users } from "lucide-react";
 import { PortalShell, type PortalTab } from "@/components/portal/bank/PortalShell";
-import { BankCard, BankHead, DotRow, MainCard, MoreRow } from "@/components/portal/bank/Bank";
+import { BankCard, BankHead, DotRow, MainCard, MoreRow, ProgressHint } from "@/components/portal/bank/Bank";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/ui/LogoutButton";
@@ -24,6 +24,8 @@ import { WertmonitorForm } from "@/components/sections/WertmonitorForm";
 import { summarizeFeedback, type ViewingFeedback } from "@/lib/feedback";
 import { regionFromPostal } from "@/lib/region";
 import { formatChf } from "@/lib/valuation";
+import { mandatPunkte, type Mandat } from "@/lib/mandat";
+import { MandatSign } from "@/components/portal/MandatSign";
 
 export const metadata: Metadata = {
   title: "Kundenportal",
@@ -244,9 +246,26 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     ? Math.round((new Date(eigentum.hypo_ablauf).getTime() - new Date().getTime()) / (30.44 * 24 * 3_600_000))
     : null;
 
+  // Verkaufsmandat: offenes zur Unterschrift oder das zuletzt unterschriebene
+  const { data: mandatRows } = await supabase
+    .from("mandate")
+    .select("*")
+    .eq("user_id", user.id)
+    .in("status", ["offen", "unterschrieben"])
+    .order("created_at", { ascending: false })
+    .limit(5);
+  const mandate = (mandatRows as Mandat[] | null) ?? [];
+  const mandat = mandate.find((m) => m.status === "offen") ?? mandate[0] ?? null;
+  let mandatPdf: string | null = null;
+  if (mandat?.storage_path) {
+    const { data: signed } = (await serviceClient()?.storage.from("kunden-dokumente").createSignedUrl(mandat.storage_path, 900)) ?? { data: null };
+    mandatPdf = signed?.signedUrl ?? null;
+  }
+  const mandatOffen = mandat?.status === "offen";
+
   const sectionClass = "mt-8 scroll-mt-6";
-  const sectionHead = "text-[17px] font-bold text-[#1c2832]";
-  const sectionIntro = "mt-1 max-w-2xl text-[13px] leading-relaxed text-[#66717d]";
+  const sectionHead = "font-display text-xl font-semibold text-ivory";
+  const sectionIntro = "mt-1 max-w-2xl text-[13px] leading-relaxed text-ivory-dim";
 
   const statusLabel = ({ draft: "In Vorbereitung", active: "Online", reserved: "Reserviert", sold: "Verkauft" } as Record<string, string>)[listing?.status ?? ""] ?? "";
   const matchCount = portalListings.filter((l) => l.match).length;
@@ -257,6 +276,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // ---------- Reiter «Übersicht» ----------
   const overview = (
     <>
+      {mandatOffen && (
+        <div className="mb-3">
+          <ProgressHint title="Verkaufsmandat unterschreiben" sub="Liegt für Sie bereit, dauert zwei Minuten" href="#mandat" />
+        </div>
+      )}
       {listing ? (
         <MainCard
           label={`Mein Verkauf · ${listing.address}, ${listing.city}`}
@@ -302,6 +326,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             href="#verkauf"
           />
         )}
+        {mandat && !mandatOffen && (
+          <DotRow
+            title="Verkaufsmandat"
+            sub={`Unterschrieben am ${mandat.signed_at ? new Date(mandat.signed_at).toLocaleDateString("de-CH") : ""}`}
+            dot="green"
+            href="#mandat"
+          />
+        )}
         <DotRow
           title={eigentum ? "Hypothek" : "Wertmonitor"}
           sub={
@@ -336,7 +368,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <DotRow title="Finanzierung" sub="Hypothek, Verlängerung, SARON-Alarm" tag="HypoCasa" dot="none" href="/leistungen/finanzieren#kontakt" />
         <DotRow title="Versicherung" sub="Policen-Check, Schaden melden" tag="HypoCasa" dot="none" href="/leistungen/versichern#kontakt" />
       </div>
-      <p className="mt-2 text-[12px] text-[#66717d]">Ihre Angaben gehen nur mit Ihrer Einwilligung an HypoCasa.</p>
+      <p className="mt-2 text-[12px] text-ivory-dim">Ihre Angaben gehen nur mit Ihrer Einwilligung an HypoCasa.</p>
 
       <BankHead>Schnellzugriff</BankHead>
       <div className="grid grid-cols-2 gap-2">
@@ -349,7 +381,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           <a
             key={b.label}
             href={b.href}
-            className="rounded-[10px] bg-[#f3f0ea] px-3 py-3 text-center text-[13px] font-semibold text-[#1c2832] hover:bg-[#ebe6dc]"
+            className="rounded-[10px] bg-ink-2 px-3 py-3 text-center text-[13px] font-semibold text-ivory hover:bg-ink-3"
           >
             {b.label}
           </a>
@@ -364,9 +396,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <h2 className={sectionHead}>Mein Verkauf</h2>
       <BankCard className="mt-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-[13px] text-[#66717d]">
+          <div className="flex items-center gap-2 text-[13px] text-ivory-dim">
             {listing.address}, {listing.city}
-            <span className="rounded-full bg-[#f3f0ea] px-2 py-0.5 text-[11px] font-semibold text-amber">{statusLabel}</span>
+            <span className="rounded-full bg-ink-2 px-2 py-0.5 text-[11px] font-semibold text-amber">{statusLabel}</span>
           </div>
           {listing.status !== "draft" && (
             <Link href={`/immobilien/${listing.id}`} target="_blank" className="text-[13px] font-semibold text-amber underline underline-offset-4">
@@ -387,7 +419,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         {photos.length > 0 && (
           <div className="mt-5 grid grid-cols-3 gap-2 sm:grid-cols-5">
             {photos.slice(0, 5).map((photo, i) => (
-              <div key={photo.url} className="relative aspect-square overflow-hidden rounded-lg bg-[#f3f0ea]">
+              <div key={photo.url} className="relative aspect-square overflow-hidden rounded-lg bg-ink-2">
                 <Image src={photo.url} alt="" fill sizes="150px" className="object-cover" />
                 {i === 4 && photos.length > 5 && (
                   <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-xs font-semibold text-white">+{photos.length - 5}</div>
@@ -398,13 +430,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         )}
 
         {matchingBuyers !== null && (
-          <div className="mt-5 flex items-center gap-3 rounded-xl bg-[#f3f0ea] p-4">
+          <div className="mt-5 flex items-center gap-3 rounded-xl bg-ink-2 p-4">
             <Users className="h-6 w-6 shrink-0 text-amber" strokeWidth={1.5} />
             <div>
               <div className="text-[15px] font-semibold">
                 {matchingBuyers.total === 1 ? "1 vorgemerkter Käufer passt" : `${matchingBuyers.total} vorgemerkte Käufer passen`} zu Ihrem Objekt
               </div>
-              <div className="text-[13px] text-[#66717d]">
+              <div className="text-[13px] text-ivory-dim">
                 {matchingBuyers.withPass > 0 ? `Davon ${matchingBuyers.withPass} mit Finanzierungs-Pass. ` : ""}
                 Sie erhalten das Objekt im Off-Market-Vorverkauf zuerst.
               </div>
@@ -419,10 +451,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             { icon: FileDown, value: listing.expose_downloads, label: "Exposé-Downloads" },
             { icon: CalendarCheck, value: listing.viewing_requests, label: "Besichtigungsanfragen" },
           ].map((stat) => (
-            <div key={stat.label} className="rounded-xl border border-[#e3e0d9] p-3.5">
+            <div key={stat.label} className="rounded-xl border border-line p-3.5">
               <stat.icon className="h-4 w-4 text-amber" strokeWidth={1.5} />
               <div className="mt-2 text-2xl font-bold tabular-nums">{stat.value}</div>
-              <div className="text-[12px] text-[#66717d]">{stat.label}</div>
+              <div className="text-[12px] text-ivory-dim">{stat.label}</div>
             </div>
           ))}
         </div>
@@ -435,45 +467,45 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             region={regionFromPostal(listing.postal_code, listing.city)}
             feedback={feedbackSummary.preis}
           />
-          <div className="rounded-xl border border-[#e3e0d9] p-4">
-            <div className="text-[13px] text-[#66717d]">Besichtigungen</div>
+          <div className="rounded-xl border border-line p-4">
+            <div className="text-[13px] text-ivory-dim">Besichtigungen</div>
             <div className="mt-1 text-3xl font-bold tabular-nums">{feedbackSummary.total}</div>
-            <div className="text-[12px] text-[#66717d]">Feedbacks, {feedbackSummary.interesse.ja} mit klarem Interesse</div>
+            <div className="text-[12px] text-ivory-dim">Feedbacks, {feedbackSummary.interesse.ja} mit klarem Interesse</div>
             {feedbackSummary.avg && <div className="mt-2 text-sm font-semibold text-amber">Ø {feedbackSummary.avg.toFixed(1)} von 5 Sternen</div>}
           </div>
         </div>
 
-        <div className="mt-4 rounded-xl border border-[#e3e0d9] p-4">
-          <div className="mb-3 text-[13px] text-[#66717d]">Feedback nach Besichtigungen</div>
+        <div className="mt-4 rounded-xl border border-line p-4">
+          <div className="mb-3 text-[13px] text-ivory-dim">Feedback nach Besichtigungen</div>
           <FeedbackSummary items={feedback} />
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-[#e3e0d9] p-4">
-            <div className="mb-3 flex items-center gap-2 text-[13px] text-[#66717d]">
+          <div className="rounded-xl border border-line p-4">
+            <div className="mb-3 flex items-center gap-2 text-[13px] text-ivory-dim">
               <MessageSquare className="h-3.5 w-3.5" strokeWidth={1.5} />
               Aktivitäten
             </div>
             {activity.length === 0 ? (
-              <p className="text-[13px] text-[#66717d]">Noch keine Aktivitäten.</p>
+              <p className="text-[13px] text-ivory-dim">Noch keine Aktivitäten.</p>
             ) : (
               <ul className="space-y-3">
                 {activity.map((item, i) => (
                   <li key={i} className="text-[13px]">
                     <span className="font-semibold">{item.text}</span>
-                    <div className="text-[#66717d]">{new Date(item.created_at).toLocaleDateString("de-CH")}</div>
+                    <div className="text-ivory-dim">{new Date(item.created_at).toLocaleDateString("de-CH")}</div>
                   </li>
                 ))}
               </ul>
             )}
           </div>
-          <div className="rounded-xl border border-[#e3e0d9] p-4">
-            <div className="mb-3 flex items-center gap-2 text-[13px] text-[#66717d]">
+          <div className="rounded-xl border border-line p-4">
+            <div className="mb-3 flex items-center gap-2 text-[13px] text-ivory-dim">
               <FileText className="h-3.5 w-3.5" strokeWidth={1.5} />
               Dokumente zum Verkauf
             </div>
             {documents.length === 0 ? (
-              <p className="text-[13px] text-[#66717d]">Noch keine Dokumente.</p>
+              <p className="text-[13px] text-ivory-dim">Noch keine Dokumente.</p>
             ) : (
               <ul className="space-y-2.5">
                 {documents.map((doc) => (
@@ -488,6 +520,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </div>
         </div>
       </BankCard>
+    </section>
+  );
+
+  const mandatSection = mandat && (
+    <section id="mandat" className="mb-8 scroll-mt-6">
+      <MandatSign
+        id={mandat.id}
+        punkte={mandatPunkte(mandat)}
+        status={mandat.status === "unterschrieben" ? "unterschrieben" : "offen"}
+        pdfUrl={mandatPdf}
+        signedAt={mandat.signed_at}
+        signedName={mandat.signed_name}
+        defaultName={profileRes.data?.full_name ?? ""}
+      />
     </section>
   );
 
@@ -522,7 +568,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <DotRow title="Kostenlose Bewertung" sub="Persönlich, mit bankanerkanntem Marktwert" dot="none" href="/leistungen/verkaufen#kontakt" />
         <DotRow title="Beispiel-Exposé" sub="So präsentieren wir Ihr Objekt" dot="none" href="/expose-beispiel" />
       </div>
-      <p className="mt-2 text-[12px] text-[#66717d]">Sobald Ihr Objekt bei uns gelistet ist, sehen Sie hier Aufrufe, Anfragen und Dokumente.</p>
+      <p className="mt-2 text-[12px] text-ivory-dim">Sobald Ihr Objekt bei uns gelistet ist, sehen Sie hier Aufrufe, Anfragen und Dokumente.</p>
     </section>
   );
 
@@ -580,7 +626,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       </p>
       {planOptions.length === 0 ? (
         <BankCard className="mt-3">
-          <p className="text-[13px] text-[#66717d]">Sobald ein Objekt mit Grundriss online ist, können Sie es hier einrichten.</p>
+          <p className="text-[13px] text-ivory-dim">Sobald ein Objekt mit Grundriss online ist, können Sie es hier einrichten.</p>
         </BankCard>
       ) : (
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -588,14 +634,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
             <Link
               key={o.id}
               href={`/dashboard/planer/${o.id}`}
-              className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 hover:bg-[#faf9f7] ${o.favorite ? "border-amber/60" : "border-[#e3e0d9]"}`}
+              className={`flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 hover:bg-ink ${o.favorite ? "border-amber/60" : "border-line"}`}
             >
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#f3f0ea]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-2">
                 <Sofa className="h-[18px] w-[18px]" strokeWidth={1.75} />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[15px] font-semibold">{o.title}</span>
-                <span className="block text-[13px] text-[#66717d]">{[o.city, o.rooms ? `${o.rooms} Zimmer` : null].filter(Boolean).join(" · ")}</span>
+                <span className="block text-[13px] text-ivory-dim">{[o.city, o.rooms ? `${o.rooms} Zimmer` : null].filter(Boolean).join(" · ")}</span>
               </span>
               {o.favorite && <Heart className="h-4 w-4 shrink-0 fill-amber text-amber" strokeWidth={1.75} aria-label="Favorit" />}
             </Link>
@@ -611,7 +657,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // ---------- Reiter «Mehr» ----------
   const mehr = (
     <>
-      <div className="rounded-2xl border border-[#e3e0d9] bg-white px-4">
+      <div className="rounded-2xl border border-line bg-white px-4">
         <MoreRow icon={FileText} title="Dokumente" status="Unterlagen hochladen und ansehen" href="#dokumente" />
         <MoreRow icon={Landmark} title="Finanzierung" status="Mit HypoCasa" tone="gold" href="/leistungen/finanzieren#kontakt" />
         <MoreRow icon={ShieldCheck} title="Versicherung" status="Mit HypoCasa" tone="gold" href="/leistungen/versichern#kontakt" />
@@ -630,22 +676,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section id="profil" className={sectionClass}>
         <h2 className={sectionHead}>Profil und Sicherheit</h2>
         <BankCard className="mt-3">
-          <div className="text-[13px] text-[#66717d]">Angemeldet als</div>
+          <div className="text-[13px] text-ivory-dim">Angemeldet als</div>
           <div className="text-[15px] font-semibold">{user.email}</div>
           <div className="mt-4">
             <PasswordSettingsToggle />
           </div>
-          <div className="mt-4 border-t border-[#e3e0d9] pt-4">
+          <div className="mt-4 border-t border-line pt-4">
             <LogoutButton />
           </div>
         </BankCard>
       </section>
 
-      <details className="group mt-8 rounded-2xl border border-[#e3e0d9] bg-white px-4 py-3.5 open:pb-5">
+      <details className="group mt-8 rounded-2xl border border-line bg-white px-4 py-3.5 open:pb-5">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
           <span>
             <span className="block text-[15px] font-semibold">Wo finde ich was?</span>
-            <span className="block text-[13px] text-[#66717d]">Kurze Antworten zu Ihrem Kundenportal</span>
+            <span className="block text-[13px] text-ivory-dim">Kurze Antworten zu Ihrem Kundenportal</span>
           </span>
           <span aria-hidden className="text-2xl leading-none text-amber transition-transform group-open:rotate-45">
             +
@@ -655,17 +701,17 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {PORTAL_WEGWEISER.map((w) => (
             <div key={w.frage}>
               <dt className="text-[14px] font-semibold">{w.frage}</dt>
-              <dd className="mt-1 text-[13px] leading-relaxed text-[#66717d]">{w.antwort}</dd>
+              <dd className="mt-1 text-[13px] leading-relaxed text-ivory-dim">{w.antwort}</dd>
             </div>
           ))}
         </dl>
       </details>
 
-      <div className="mt-8 flex items-center gap-3 rounded-2xl bg-[#f3f0ea] p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1c2832] text-sm font-semibold text-white">ND</span>
+      <div className="mt-8 flex items-center gap-3 rounded-2xl bg-ink-2 p-4">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-night text-sm font-semibold text-white">ND</span>
         <span className="min-w-0 flex-1">
           <span className="block text-[15px] font-semibold">Ihr NoviDom-Team</span>
-          <span className="block text-[13px] text-[#66717d]">Persönlich für Sie da, wir melden uns rasch.</span>
+          <span className="block text-[13px] text-ivory-dim">Persönlich für Sie da, wir melden uns rasch.</span>
         </span>
         <a href="mailto:verkaufen@novidom-immo.ch" className="flex items-center gap-1.5 rounded-full border border-amber/50 px-3 py-1.5 text-[13px] font-semibold text-amber">
           <Mail className="h-3.5 w-3.5" /> Schreiben
@@ -679,9 +725,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     {
       id: "immobilie",
       label: "Immobilie",
+      badge: mandatOffen ? 1 : undefined,
       title: listing ? "Mein Verkauf" : "Meine Immobilie",
       content: (
         <>
+          {mandatSection}
           {verkaufSection}
           {eigentumSection}
           {verkaufenCta}
@@ -699,7 +747,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
 function NotConfigured() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center bg-white px-6 text-center">
-      <p className="text-[#1c2832]">Das Kundenportal ist noch nicht eingerichtet.</p>
+      <p className="text-ivory">Das Kundenportal ist noch nicht eingerichtet.</p>
       <Link href="/" className="mt-4 text-[13px] font-semibold text-amber underline underline-offset-4">
         Zurück zur Startseite
       </Link>

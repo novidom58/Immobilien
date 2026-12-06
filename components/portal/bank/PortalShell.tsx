@@ -18,6 +18,7 @@ const ICONS = { uebersicht: LayoutGrid, immobilie: Home, kaufen: Search, planer:
 
 // Frühere Sprungmarken (Mails, Formulare, Wegweiser) führen zum passenden Reiter
 const SECTION_TAB: Record<string, PortalTabId> = {
+  mandat: "immobilie",
   verkauf: "immobilie",
   eigentum: "immobilie",
   verkaufen: "immobilie",
@@ -94,18 +95,18 @@ export function PortalShell({
   }
 
   return (
-    <div className="min-h-svh bg-white text-[#1c2832] min-[860px]:bg-[#f5f4f1]">
+    <div className="min-h-svh bg-ink text-ivory">
       {/* Kopfzeile Computer */}
-      <header className="hidden border-b border-[#e3e0d9] bg-white min-[860px]:block">
+      <header className="hidden border-b border-line bg-ink/90 backdrop-blur-md min-[860px]:block">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-8 py-4">
           <div className="flex items-center gap-4">
             <Link href="/" aria-label="NoviDom Startseite">
-              <Logo className="h-8 w-auto" />
+              <Logo className="h-9 w-auto" />
             </Link>
-            <span className="border-l border-[#e3e0d9] pl-4 text-sm text-[#66717d]">Kundenportal</span>
+            <span className="border-l border-line pl-4 font-mono text-xs uppercase tracking-[0.25em] text-ivory-dim">Kundenportal</span>
           </div>
-          <div className="flex items-center gap-5 text-sm text-[#66717d]">
-            {email && <span>{email}</span>}
+          <div className="flex items-center gap-5 font-mono text-xs uppercase tracking-wider text-ivory-dim">
+            {email && <span className="normal-case tracking-normal">{email}</span>}
             <LogoutButton />
           </div>
         </div>
@@ -114,7 +115,7 @@ export function PortalShell({
       <div className="mx-auto max-w-6xl min-[860px]:grid min-[860px]:grid-cols-[230px_1fr] min-[860px]:gap-8 min-[860px]:px-8 min-[860px]:py-8">
         {/* Seitenleiste Computer */}
         <nav className="hidden min-[860px]:block">
-          <div className="sticky top-8 rounded-2xl border border-[#e3e0d9] bg-white p-2">
+          <div className="sticky top-8 rounded-[24px] border border-line bg-white p-2">
             {tabs.map((t) => {
               const Icon = ICONS[t.id];
               const on = t.id === active;
@@ -122,8 +123,8 @@ export function PortalShell({
                 <a
                   key={t.id}
                   {...navProps(t.id)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors ${
-                    on ? "bg-[#f3f0ea] text-amber" : "text-[#1c2832] hover:bg-[#faf9f7]"
+                  className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-sm font-semibold transition-colors ${
+                    on ? "bg-ink-2 text-amber" : "text-ivory hover:bg-ink"
                   }`}
                 >
                   <Icon className="h-[18px] w-[18px]" strokeWidth={1.75} />
@@ -136,20 +137,27 @@ export function PortalShell({
         </nav>
 
         <main className="px-4 pb-28 pt-6 min-[860px]:px-0 min-[860px]:pb-10 min-[860px]:pt-0">
-          {/* Titel: Handy gross mit Initialen, Computer etwas ruhiger */}
-          <div className="flex items-center justify-between gap-4">
-            <h1 className="text-[30px] font-bold leading-tight tracking-tight min-[860px]:text-[28px]">{standaloneTitle ?? current.title}</h1>
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#f3f0ea] text-sm font-semibold text-[#1c2832] min-[860px]:hidden">
+          {/* Titel wie auf der Homepage: Mono-Label, darunter grosse Schrift; am Handy Initialen rechts */}
+          <div className="flex items-center justify-between gap-4 min-[860px]:hidden">
+            <Link href="/" aria-label="NoviDom Startseite">
+              <Logo className="h-7 w-auto" />
+            </Link>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-white text-sm font-semibold text-ivory">
               {initials}
             </span>
           </div>
-          <div className="mt-4">{standaloneActive ? children : current.content}</div>
+          <div className="mt-6 flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.28em] text-blueprint min-[860px]:mt-0">
+            <span className="h-px w-6 bg-blueprint/60" aria-hidden />
+            {(standaloneActive ? tabs.find((t) => t.id === standaloneActive)?.label : current.label) ?? "Kundenportal"}
+          </div>
+          <h1 className="mt-3 font-display text-[30px] font-semibold leading-tight tracking-tight lg:text-[36px]">{standaloneTitle ?? current.title}</h1>
+          <div className="mt-5">{standaloneActive ? children : current.content}</div>
         </main>
       </div>
 
       {/* Untere Menüleiste Handy */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-[#e3e0d9] bg-white/90 backdrop-blur-md min-[860px]:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink/95 backdrop-blur-md min-[860px]:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         <div className="grid grid-cols-5">
@@ -157,7 +165,7 @@ export function PortalShell({
             const Icon = ICONS[t.id];
             const on = t.id === active;
             return (
-              <a key={t.id} {...navProps(t.id)} className={`relative flex flex-col items-center gap-1 py-2.5 ${on ? "text-amber" : "text-[#66717d]"}`}>
+              <a key={t.id} {...navProps(t.id)} className={`relative flex flex-col items-center gap-1 py-2.5 ${on ? "text-amber" : "text-ivory-dim"}`}>
                 <Icon className="h-[22px] w-[22px]" strokeWidth={on ? 2 : 1.6} />
                 <span className={`text-[11px] ${on ? "font-semibold" : ""}`}>{t.label}</span>
                 {t.badge ? (

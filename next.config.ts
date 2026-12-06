@@ -10,6 +10,11 @@ const nextConfig: NextConfig = {
     ],
     qualities: [70, 75],
   },
+  // Kaufen und Verkaufen sind getrennte Seiten. Alte Links (Flyer, Mails,
+  // Google) führen weiter auf die Verkaufsseite.
+  async redirects() {
+    return [{ source: "/leistungen/kaufen-verkaufen", destination: "/leistungen/verkaufen", permanent: true }];
+  },
   // Sicherheits-Header für alle Seiten. Bewusst ohne vollständige
   // Content-Security-Policy, damit Cal.com, Giraffe360 und Supabase weiter laufen;
   // frame-ancestors verhindert, dass fremde Seiten uns einbetten (Clickjacking).

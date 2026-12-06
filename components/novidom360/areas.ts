@@ -1,10 +1,9 @@
-import { Coins, Hammer, Home, ShieldCheck, type LucideIcon } from "lucide-react";
+import { Coins, Hammer, Home, KeyRound, ShieldCheck, type LucideIcon } from "lucide-react";
 
-export type AreaId = "kv" | "fin" | "umbau" | "vers";
+export type AreaId = "kv" | "kauf" | "fin" | "umbau" | "vers";
 
-// Reihenfolge bestimmt die Puzzle- und Kompass-Positionen (ab 12 Uhr im
-// Uhrzeigersinn): oben die Immobilie selbst (01 Kaufen & Verkaufen rechts,
-// 04 Umbauen links), unten die Finanzen (02 Finanzieren, 03 Versichern).
+// Reihenfolge bestimmt die Puzzle-Positionen (ab 12 Uhr im Uhrzeigersinn):
+// 01 Verkaufen, 02 Kaufen, 03 Finanzieren, 04 Versichern, 05 Umbauen.
 export const AREAS: {
   id: AreaId;
   slug: string;
@@ -15,10 +14,11 @@ export const AREAS: {
   kicker: string;
   icon: LucideIcon;
 }[] = [
-  { id: "kv", slug: "kaufen-verkaufen", num: "01", title: "Kaufen & Verkaufen", short: "Von der Bewertung bis zum Schlüssel.", compassLabel: "Kaufen / Verkaufen", kicker: "01 — Kaufen & Verkaufen", icon: Home },
-  { id: "fin", slug: "finanzieren", num: "02", title: "Finanzieren", short: "Mit Hypocasa, direkt beim Kauf.", compassLabel: "Finanzieren", kicker: "02 — Mit Hypocasa", icon: Coins },
-  { id: "vers", slug: "versichern", num: "03", title: "Versichern", short: "Mit Hypocasa, passend zum Zuhause.", compassLabel: "Versichern", kicker: "03 — Mit Hypocasa", icon: ShieldCheck },
-  { id: "umbau", slug: "umbauen", num: "04", title: "Umbauen", short: "Vorher / Nachher, koordiniert.", compassLabel: "Umbauen", kicker: "04 — Umbauen & Aufwerten", icon: Hammer },
+  { id: "kv", slug: "verkaufen", num: "01", title: "Verkaufen", short: "Von der Bewertung bis zum Notar.", compassLabel: "Verkaufen", kicker: "01 · Verkaufen", icon: Home },
+  { id: "kauf", slug: "kaufen", num: "02", title: "Kaufen", short: "Objekte finden, Kaufkraft kennen.", compassLabel: "Kaufen", kicker: "02 · Kaufen", icon: KeyRound },
+  { id: "fin", slug: "finanzieren", num: "03", title: "Finanzieren", short: "Mit HypoCasa, neutral verglichen.", compassLabel: "Finanzieren", kicker: "03 · Mit HypoCasa", icon: Coins },
+  { id: "vers", slug: "versichern", num: "04", title: "Versichern", short: "Policen-Check, privat und KMU.", compassLabel: "Versichern", kicker: "04 · Rundum abgesichert", icon: ShieldCheck },
+  { id: "umbau", slug: "umbauen", num: "05", title: "Umbauen", short: "Planen, rechnen, umsetzen.", compassLabel: "Umbauen", kicker: "05 · Umbauen & Aufwerten", icon: Hammer },
 ];
 
 export function areaHref(id: AreaId) {

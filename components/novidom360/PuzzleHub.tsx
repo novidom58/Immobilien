@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Plus } from "lucide-react";
@@ -42,12 +41,12 @@ function piecePath(a0: number, a1: number) {
   ].join(" ");
 }
 
-// Reihenfolge wie auf der Uhr ab 12 Uhr: 01 oben rechts, 02 unten rechts,
-// 03 unten links, 04 oben links (siehe AREAS).
+// Reihenfolge wie auf der Uhr ab 12 Uhr im Uhrzeigersinn (siehe AREAS).
+const STEP = 360 / AREAS.length;
 const PIECES = AREAS.map((area, i) => {
-  const a0 = i * 90;
-  const a1 = a0 + 90;
-  const mid = a0 + 45;
+  const a0 = i * STEP;
+  const a1 = a0 + STEP;
+  const mid = a0 + STEP / 2;
   const rad = ((mid - 90) * Math.PI) / 180;
   return {
     area,
@@ -57,15 +56,50 @@ const PIECES = AREAS.map((area, i) => {
   };
 });
 
+/** Schlüssel aus dem NoviDom-Logo als Vektor: Griff mit offener Tür, Schaft, Bart. */
+function KeyMark({ className = "", style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 112 200" fill="currentColor" aria-hidden className={className} style={style}>
+      <path
+        fillRule="evenodd"
+        d="M14 0H98A14 14 0 0 1 112 14V76A14 14 0 0 1 98 90H14A14 14 0 0 1 0 76V14A14 14 0 0 1 14 0ZM30 24L80 10V90H58L30 80Z"
+      />
+      <rect x="42" y="88" width="20" height="112" />
+      <rect x="42" y="150" width="50" height="20" />
+    </svg>
+  );
+}
+
 export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pieceRefs = useRef<(SVGGElement | null)[]>([]);
   const centerRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<SVGCircleElement>(null);
   const [hovered, setHovered] = useState<number | null>(null);
+  // Drehung des Schlüssels in Grad. Er zeigt mit dem Bart dorthin, wo der
+  // Cursor ist. Der Wert läuft ohne Sprung weiter (kein Umweg über 360°).
+  const [keyTurn, setKeyTurn] = useState(0);
+  const reducedMotion = useRef(false);
+
+  function turnKeyTo(clockDeg: number | null) {
+    if (reducedMotion.current) return;
+    // Ruhestellung: Bart zeigt nach unten (180° auf der Uhr).
+    const target = clockDeg === null ? 0 : clockDeg - 180;
+    setKeyTurn((prev) => prev + ((((target - prev) % 360) + 540) % 360) - 180);
+  }
+
+  function onPointerMove(e: PointerEvent<HTMLDivElement>) {
+    const box = wrapRef.current?.getBoundingClientRect();
+    if (!box) return;
+    const dx = e.clientX - (box.left + box.width / 2);
+    const dy = e.clientY - (box.top + box.height / 2);
+    if (Math.hypot(dx, dy) < box.width * 0.08) return;
+    turnKeyTo((Math.atan2(dx, -dy) * 180) / Math.PI);
+  }
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    reducedMotion.current = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reducedMotion.current) return;
     gsap.registerPlugin(ScrollTrigger);
 
     const ctx = gsap.context(() => {
@@ -107,7 +141,12 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   const active = hovered !== null ? PIECES[hovered].area : null;
 
   return (
-    <div ref={wrapRef} className="relative mx-auto aspect-square w-full max-w-[720px]">
+    <div
+      ref={wrapRef}
+      className="relative mx-auto aspect-square w-full max-w-[720px]"
+      onPointerMove={onPointerMove}
+      onPointerLeave={() => turnKeyTo(null)}
+    >
       <svg viewBox="0 0 720 720" className="absolute inset-0 h-full w-full overflow-visible">
         <circle cx={C} cy={C} r={R_OUT + 14} fill="none" stroke="var(--color-line)" strokeDasharray="2 8" />
         <circle
@@ -140,7 +179,10 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
                 onKeyDown={(e) => onKey(e, p.area.id)}
                 onPointerEnter={() => setHovered(i)}
                 onPointerLeave={() => setHovered(null)}
-                onFocus={() => setHovered(i)}
+                onFocus={() => {
+                  setHovered(i);
+                  turnKeyTo(i * STEP + STEP / 2);
+                }}
                 onBlur={() => setHovered(null)}
                 className="cursor-pointer outline-none"
                 style={{
@@ -178,19 +220,18 @@ export function PuzzleHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
         ref={centerRef}
         className="pointer-events-none absolute left-1/2 top-1/2 aspect-square w-[42%] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-full border-[6px] border-ink-3 shadow-[0_0_0_1px_rgba(143,106,57,0.28),0_30px_80px_-20px_rgba(41,37,27,0.35)]"
       >
-        <Image
-          src="/images/novidom-holzhaus.webp"
-          alt=""
-          fill
-          sizes="(min-width: 768px) 300px, 42vw"
-          className={`object-cover transition-transform duration-700 ${active ? "scale-110" : "scale-100"}`}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-ink/20 to-ink/85" />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_35%,#2a2c2f_0%,#191b1d_70%)]" />
+        <div className="absolute inset-x-0 top-[11%] flex h-[40%] items-center justify-center">
+          <KeyMark
+            className="h-full w-auto text-amber-soft drop-shadow-[0_6px_18px_rgba(165,126,71,0.35)] transition-transform duration-300 ease-out"
+            style={{ transform: `rotate(${keyTurn}deg)` }}
+          />
+        </div>
         <div className="absolute inset-x-0 bottom-[16%] px-4 text-center">
           <div className="whitespace-nowrap font-mono text-[8px] uppercase tracking-[0.16em] text-amber-soft sm:text-[10px] sm:tracking-[0.24em]">
-            {active ? `${active.num} · NoviDom 360°` : "NoviDom 360°"}
+            {active ? active.num : "Ein Ansprechpartner"}
           </div>
-          <div className="mt-1 font-display text-base font-semibold leading-tight text-ivory sm:text-2xl">
+          <div className="mt-1 font-display text-base font-semibold leading-tight text-ink sm:text-2xl">
             {active ? active.title : "Ihre Immobilie."}
           </div>
           {active && (

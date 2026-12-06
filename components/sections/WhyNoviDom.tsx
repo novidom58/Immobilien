@@ -26,7 +26,7 @@ export function WhyNoviDom() {
                   Novi
                 </span>
                 <p className="text-balance text-ivory-dim">
-                  steht für Neu &amp; Innovation — ein frischer Blick auf den
+                  steht für Neu &amp; Innovation: ein frischer Blick auf den
                   Immobilienmarkt von der Nordwestschweiz bis zum
                   Vierwaldstättersee.
                 </p>
@@ -37,13 +37,13 @@ export function WhyNoviDom() {
                   Dom
                 </span>
                 <p className="text-balance text-ivory-dim">
-                  steht für Zuhause (lat. <em>domus</em>) — ein Ort, an dem
+                  steht für Zuhause (lat. <em>domus</em>): ein Ort, an dem
                   Menschen leben, sich wohlfühlen und ihre Zukunft aufbauen.
                 </p>
               </div>
               <p className="text-balance text-ivory-dim">
                 Genau so ist NoviDom gedacht: als Partner, der Eigentümer beim
-                Verkauf ihrer Immobilie begleitet — mit Klarheit, Fairness und
+                Verkauf ihrer Immobilie begleitet, mit Klarheit, Fairness und
                 persönlicher Betreuung, vom ersten Bewertungsgespräch bis zum
                 Notartermin.
               </p>

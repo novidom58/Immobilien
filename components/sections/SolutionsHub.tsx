@@ -16,9 +16,9 @@ export function SolutionsHub() {
     <section id="leistungen" className="relative bg-ink-2 py-28 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center">
-          <SectionLabel>NoviDom 360°</SectionLabel>
+          <SectionLabel>Ein Ansprechpartner</SectionLabel>
           <h2 className="mt-6 max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
-            Eine Immobilie. <span className="text-amber-soft">Vier Lösungen.</span>
+            Eine Immobilie. <span className="text-amber-soft">Fünf Lösungen.</span>
           </h2>
           <p className="mt-4 max-w-xl text-balance text-lg text-ivory-dim">
             Wählen Sie, wo Sie gerade stehen. Wir verbinden den Rest.

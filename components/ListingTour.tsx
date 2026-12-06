@@ -24,7 +24,7 @@ export function ListingTour({ listingId, tourUrl }: { listingId: string; tourUrl
         </span>
       </div>
       <p className="mt-1 text-sm text-ivory-dim">
-        Bewegen Sie sich frei durch die Räume — wie bei einer echten Besichtigung.
+        Bewegen Sie sich frei durch die Räume, wie bei einer echten Besichtigung.
       </p>
       <div className="mt-4 aspect-video w-full overflow-hidden rounded-2xl border border-line bg-ink-2">
         {open ? (

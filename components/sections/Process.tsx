@@ -11,25 +11,25 @@ const steps = [
     n: "01",
     icon: Users,
     title: "Kennenlernen",
-    text: "Wir kommen bei Ihnen vorbei, besprechen die realistische Marktwerteinschätzung — dann Fotos und Grundrisse mit Giraffe360 (automatisiertes Rundum-Kamerasystem), professionelle Bildbearbeitung und eine eigene Webseite für Ihr Objekt, startklar in 5–7 Tagen.",
+    text: "Wir kommen bei Ihnen vorbei, besprechen die realistische Marktwerteinschätzung. Danach folgen Fotos und Grundrisse mit Giraffe360 (automatisiertes Rundum-Kamerasystem), professionelle Bildbearbeitung und eine eigene Webseite für Ihr Objekt, startklar in 5–7 Tagen.",
   },
   {
     n: "02",
     icon: Megaphone,
     title: "Vermarktung",
-    text: "Sobald alle Bilder online sind: gezielte Schaltung auf den passenden Portalen (inkl. Homegate), Vermarktung über soziale Medien sowie direkter Versand an unsere Kundendatei und die Kundendateien diverser Partnerfirmen — oder diskret off-market, ganz nach Bedarf.",
+    text: "Sobald alle Bilder online sind: gezielte Schaltung auf den passenden Portalen (inkl. Homegate), Vermarktung über soziale Medien sowie direkter Versand an unsere Kundendatei und die Kundendateien diverser Partnerfirmen. Oder diskret off-market, ganz nach Bedarf.",
   },
   {
     n: "03",
     icon: Handshake,
     title: "Besichtigung & Verkauf",
-    text: "Sie nennen uns nur die Zeitfenster, in denen Sie ausser Haus sind — Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigungen komplett für Sie durch, inklusive Käuferprüfung und Hypotheken-Vorbereitung.",
+    text: "Sie nennen uns nur die Zeitfenster, in denen Sie ausser Haus sind. Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigungen komplett für Sie durch, inklusive Käuferprüfung und Hypotheken-Vorbereitung.",
   },
   {
     n: "04",
     icon: FileCheck,
     title: "Notartermin & Betreuung",
-    text: "Persönliche Begleitung bis zur Beurkundung — und danach Ansprechpartner für Fragen zu Geld und Anlage. Rundum sorglos, ohne Risiko für Käufer und Verkäufer.",
+    text: "Persönliche Begleitung bis zur Beurkundung, und danach Ansprechpartner für Fragen zu Geld und Anlage. Rundum sorglos, ohne Risiko für Käufer und Verkäufer.",
   },
 ];
 
@@ -48,7 +48,7 @@ export function Process() {
           Vier Schritte. Ein persönlicher Ansprechpartner.
         </h2>
         <p className="mt-4 max-w-2xl text-balance text-lg text-ivory-dim">
-          Von der ersten Besichtigung bis zur Schlüsselübergabe — und darüber
+          Von der ersten Besichtigung bis zur Schlüsselübergabe und darüber
           hinaus. Unser Rundum-sorglos-Paket, ohne Risiko für Käufer und
           Verkäufer.
         </p>

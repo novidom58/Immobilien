@@ -1077,7 +1077,7 @@ export async function sendExposeEmail(customerId: string) {
   const { error } = await resend.emails.send({
     from,
     to: customer.email,
-    subject: `Ihr Exposé — ${name}`,
+    subject: `Ihr Exposé: ${name}`,
     text: `Hallo ${firstName}\n\nHier ist der Link zu Ihrem Exposé:\n\n${url}\n\nFreundliche Grüsse\nIhr Team von NoviDom Immobilien AG`,
   });
   if (error) return { error: error.message };

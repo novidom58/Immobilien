@@ -43,7 +43,7 @@ export function AboutJana() {
         <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
           <Reveal>
             <h2 className="text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
-              Unser Team
+              Menschen, <span className="text-amber-soft">keine Hotline.</span>
             </h2>
             <p className="mt-2 font-mono text-sm uppercase tracking-widest text-blueprint">
               NoviDom Immobilien AG · Basel &amp; Zug

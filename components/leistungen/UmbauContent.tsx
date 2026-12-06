@@ -7,18 +7,18 @@ import { BeforeAfterShowcase, type BeforeAfterItem } from "@/components/leistung
 // Nachher-Bilder: KI-Visualisierungen (Higgsfield), Vorher: Fotos der Beispielwohnung
 const VIS = "/images/ki/";
 const BEFORE_AFTER: BeforeAfterItem[] = [
-  { key: "kueche", title: "Küche: offen, mit Insel", text: "Die halbhohe Wand fällt, die Küche öffnet sich zum Wohnraum und eine Insel mit Barhockern wird zum Treffpunkt.", cost: "Richtwert ca. CHF 35'000 – 60'000", before: "/images/umbau/kueche-vorher.webp", after: `${VIS}hf_20261020_211921_592459a5-4c55-437a-b4b9-e788bfedf73a.webp` },
+  { key: "kueche", title: "Küche: offen, mit Insel", text: "Die halbhohe Wand fällt, die Küche öffnet sich zum Wohnraum und eine Insel mit Barhockern wird zum Treffpunkt.", cost: "Richtwert ca. CHF 35'000 bis 60'000", before: "/images/umbau/kueche-vorher.webp", after: `${VIS}hf_20261020_211921_592459a5-4c55-437a-b4b9-e788bfedf73a.webp` },
   { key: "balkon", title: "Balkon: das Aussenzimmer", text: "Holz statt Netz als Sichtschutz, neue Dielen, Lounge, Pflanzen und warmes Licht. Wenig Aufwand, grosse Wirkung.", cost: "Richtwert ab CHF 3'000", before: "/images/umbau/balkon-vorher.webp", after: `${VIS}hf_20261020_211922_369d43d3-7348-4c69-829b-3e491562efd4.webp` },
-  { key: "bad", title: "Bad: Spa statt Standard", text: "Grossformatige Platten, Holzmöbel, Messing-Armaturen und indirektes Licht. Der Grundriss bleibt, die Leitungen auch.", cost: "Richtwert ca. CHF 25'000 – 40'000", before: "/images/umbau/bad-vorher.webp", after: `${VIS}hf_20261020_211922_acfeb165-2cc3-475a-86c4-ef3f2ff1018d.webp` },
+  { key: "bad", title: "Bad: Spa statt Standard", text: "Grossformatige Platten, Holzmöbel, Messing-Armaturen und indirektes Licht. Der Grundriss bleibt, die Leitungen auch.", cost: "Richtwert ca. CHF 25'000 bis 40'000", before: "/images/umbau/bad-vorher.webp", after: `${VIS}hf_20261020_211922_acfeb165-2cc3-475a-86c4-ef3f2ff1018d.webp` },
 ];
 
 // Richtwerte für die Region Basel/Zug, inkl. MwSt. Sie dienen der ersten
 // Orientierung und ersetzen keine Offerte.
 const PROJECTS = [
-  { title: "Küche ersetzen", range: "CHF 25'000 – 60'000", text: "Neue Fronten, Geräte und Abdeckung. Oft mit offenem Grundriss zum Wohnbereich." },
-  { title: "Bad sanieren", range: "CHF 25'000 – 50'000", text: "Bodenebene Dusche, neue Leitungen, Platten und Möbel. Meist drei bis vier Wochen." },
-  { title: "Heizung ersetzen", range: "CHF 35'000 – 60'000", text: "Wärmepumpe statt Öl oder Gas. Für viele Anlagen gibt es Förderbeiträge." },
-  { title: "Photovoltaik", range: "CHF 20'000 – 35'000", text: "Eigener Strom vom Dach, optional mit Batterie und Ladestation fürs Auto." },
+  { title: "Küche ersetzen", range: "CHF 25'000 bis 60'000", text: "Neue Fronten, Geräte und Abdeckung. Oft mit offenem Grundriss zum Wohnbereich." },
+  { title: "Bad sanieren", range: "CHF 25'000 bis 50'000", text: "Bodenebene Dusche, neue Leitungen, Platten und Möbel. Meist drei bis vier Wochen." },
+  { title: "Heizung ersetzen", range: "CHF 35'000 bis 60'000", text: "Wärmepumpe statt Öl oder Gas. Für viele Anlagen gibt es Förderbeiträge." },
+  { title: "Photovoltaik", range: "CHF 20'000 bis 35'000", text: "Eigener Strom vom Dach, optional mit Batterie und Ladestation fürs Auto." },
   { title: "Fenster & Dämmung", range: "ab CHF 40'000", text: "Weniger Energieverlust, mehr Komfort. Die Gebäudehülle ist der grösste Hebel." },
   { title: "Dach- oder Estrichausbau", range: "ab CHF 80'000", text: "Zusätzliche Wohnfläche ohne Umzug. Bewilligung und Statik klären wir früh." },
 ];
@@ -56,7 +56,7 @@ export function UmbauContent() {
       <BeforeAfterShowcase items={BEFORE_AFTER} />
       <UmbauIdeas />
 
-      <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-10">
+      <section id="projekte" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-24 lg:px-10">
         <SectionLabel>Typische Projekte</SectionLabel>
         <h2 className="mb-3 mt-6 font-display text-3xl text-ivory lg:text-4xl">
           Was kostet <em>was?</em>
@@ -75,7 +75,7 @@ export function UmbauContent() {
         </div>
       </section>
 
-      <section className="bg-ink-2 py-24">
+      <section id="ablauf" className="scroll-mt-24 bg-ink-2 py-24">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
           <SectionLabel>So läuft es ab</SectionLabel>
           <h2 className="mb-10 mt-6 font-display text-3xl text-ivory lg:text-4xl">
@@ -95,7 +95,7 @@ export function UmbauContent() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+      <section id="foerderung" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10">
         <SectionLabel>Förderung &amp; Steuern</SectionLabel>
         <h2 className="mb-10 mt-6 font-display text-3xl text-ivory lg:text-4xl">
           Geld, das viele <em>liegen lassen.</em>

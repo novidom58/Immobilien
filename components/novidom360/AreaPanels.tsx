@@ -306,6 +306,7 @@ function VersicherungPanel({ onNavigate }: { onNavigate: () => void }) {
 export function AreaPanel({ id, onNavigate }: { id: AreaId; onNavigate: () => void }) {
   switch (id) {
     case "kv":
+    case "kauf":
       return <KaufVerkaufPanel onNavigate={onNavigate} />;
     case "umbau":
       return <UmbauPanel onNavigate={onNavigate} />;

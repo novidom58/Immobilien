@@ -6,11 +6,13 @@ import { HeroHeadline } from "./HeroHeadline";
 import { HeroKeyUnlock } from "./HeroKeyUnlock";
 import { LOADER_DURATION_MS } from "@/components/Loader";
 import { HeroShowcase, type ShowcaseItem } from "./HeroShowcase";
+import { HeroEntry } from "./HeroEntry";
 
+// Die Provision steht im Band über dem Bild, hier die anderen Versprechen.
 const TRUST = [
-  { value: "CHF 0", label: "Kosten, wenn nicht verkauft wird", href: "/leistungen/kaufen-verkaufen#kommission" },
-  { value: "4 in 1", label: "Verkauf, Finanzierung, Umbau, Versicherung", href: "#leistungen" },
-  { value: "Basel & Zug", label: "Persönlich vor Ort", href: "#einzugsgebiet" },
+  { value: "Bankwissen", label: "Aus Bank und Versicherung", href: "#ueber-uns" },
+  { value: "CHF 0", label: "Kosten, wenn nicht verkauft wird", href: "#kommission" },
+  { value: "Basel & Zug", label: "Persönlich vor Ort", href: "#ueber-uns" },
 ];
 
 export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
@@ -45,24 +47,8 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
           Verkaufen und umbauen, finanzieren und absichern. Persönlich begleitet, aus einer Hand, zu fairen Kosten.
         </motion.p>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.9 }}
-          className="mt-9 flex flex-wrap justify-center gap-3"
-        >
-          <a
-            href="#bewertung"
-            className="rounded-full bg-night px-7 py-4 text-sm font-semibold text-ink transition-colors hover:bg-amber"
-          >
-            Immobilie bewerten
-          </a>
-          <a
-            href="#leistungen"
-            className="rounded-full border border-line bg-ink px-7 py-4 text-sm font-semibold text-ivory transition-colors hover:border-ivory"
-          >
-            NoviDom 360° entdecken
-          </a>
+        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.9 }}>
+          <HeroEntry />
         </motion.div>
 
         <motion.div
@@ -72,7 +58,11 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
           className="mx-auto mt-12 grid max-w-3xl gap-px overflow-hidden rounded-3xl border border-line bg-line shadow-[0_8px_30px_rgba(41,37,27,0.05)] sm:grid-cols-3 sm:rounded-full"
         >
           {TRUST.map((item) => (
-            <a key={item.value} href={item.href} className="flex items-center justify-center gap-3 bg-white px-5 py-4 transition-colors hover:bg-ink-2">
+            <a
+              key={item.value}
+              href={item.href}
+              className="flex items-center justify-center gap-3 bg-white px-5 py-4 transition-colors hover:bg-ink-2"
+            >
               <span className="whitespace-nowrap font-display text-xl text-ivory">{item.value}</span>
               <span className="text-left text-xs leading-snug text-ivory-dim">{item.label}</span>
             </a>

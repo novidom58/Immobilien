@@ -8,7 +8,7 @@ import { Reveal } from "@/lib/reveal";
 const faqs = [
   {
     q: "Was kostet mich der Verkauf mit NoviDom?",
-    a: "Eine Provision ab 0.95% des Verkaufspreises — erfolgsbasiert. Kommt kein Verkauf zustande, entstehen Ihnen keine Kosten.",
+    a: "Eine Provision ab 0.95% des Verkaufspreises, erfolgsbasiert. Kommt kein Verkauf zustande, entstehen Ihnen keine Kosten.",
   },
   {
     q: "Was ist in der Provision enthalten?",
@@ -20,11 +20,11 @@ const faqs = [
   },
   {
     q: "Prüfen Sie, ob Interessenten sich die Immobilie überhaupt leisten können?",
-    a: "Ja — die Finanzierbarkeit von Interessenten wird vorab geprüft, bevor es zu einer Besichtigung kommt. Das spart Zeit und schafft Sicherheit.",
+    a: "Ja. Die Finanzierbarkeit von Interessenten wird vorab geprüft, bevor es zu einer Besichtigung kommt. Das spart Zeit und schafft Sicherheit.",
   },
   {
     q: "Muss ich die Besichtigungen selbst durchführen?",
-    a: "Nein. Sie geben uns nur die Zeitfenster vor, in denen Sie ausser Haus sind — Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigung komplett für Sie durch. Ihr Rundum-sorglos-Paket, bei minimaler Provision.",
+    a: "Nein. Sie geben uns nur die Zeitfenster vor, in denen Sie ausser Haus sind. Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigung komplett für Sie durch. Ihr Rundum-sorglos-Paket, bei minimaler Provision.",
   },
   {
     q: "In welchen Gebieten ist NoviDom aktiv?",
@@ -32,7 +32,7 @@ const faqs = [
   },
   {
     q: "Wer begleitet meinen Verkauf persönlich?",
-    a: "Unser Team von NoviDom Immobilien AG, mit über 20 Jahren Erfahrung in Immobilien, Hypotheken und Bankwesen — persönlich und bis zum Notartermin erreichbar.",
+    a: "Unser Team von NoviDom Immobilien AG, mit über 20 Jahren Erfahrung in Immobilien, Hypotheken und Bankwesen. Persönlich und bis zum Notartermin erreichbar.",
   },
 ];
 

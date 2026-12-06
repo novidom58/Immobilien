@@ -17,7 +17,7 @@ export function BookingSection() {
           Bewertungstermin <span className="text-amber-soft">online wählen</span>.
         </h2>
         <p className="mt-5 max-w-xl text-balance text-lg text-ivory-dim">
-          Wählen Sie direkt einen passenden Termin — ohne Hin und Her per
+          Wählen Sie direkt einen passenden Termin, ohne Hin und Her per
           E-Mail.
         </p>
 

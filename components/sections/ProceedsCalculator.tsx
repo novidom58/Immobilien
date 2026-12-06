@@ -48,13 +48,13 @@ export function ProceedsCalculator() {
               <span className="text-amber-soft">nach dem Verkauf?</span>
             </h2>
             <p className="mt-6 max-w-md text-balance text-lg text-ivory-dim">
-              Verkaufspreis und Restschuld eingeben — wir rechnen Ihren
+              Verkaufspreis und Restschuld eingeben, wir rechnen Ihren
               geschätzten Nettoerlös nach unserer Kommission ab 0.95%
               sofort aus.
             </p>
             <p className="mt-4 max-w-md text-sm text-ivory-dim/60">
               Notarkosten, Handänderungssteuer und eine allfällige
-              Grundstückgewinnsteuer sind hier nicht eingerechnet — diese
+              Grundstückgewinnsteuer sind hier nicht eingerechnet. Diese
               besprechen wir im persönlichen Gespräch.
             </p>
           </Reveal>

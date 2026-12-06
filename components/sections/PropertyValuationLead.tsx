@@ -13,14 +13,14 @@ const PARKING_OPTIONS = ["Kein Parkplatz", "1 Aussenparkplatz", "1 Garagenplatz"
 const TOTAL_STEPS = 4;
 
 const checkList = [
-  "Marktwert nach IAZI- und WUP-Modell — bankanerkannt",
+  "Marktwert nach IAZI- und WUP-Modell, bankanerkannt",
   "Abgleich mit den Schätzmodellen von über 30 Banken",
   "Vergleich mit aktuellen Transaktionspreisen in der Region",
   "Belehnung und Bankakzeptanz des Kaufpreises",
   "Renovationsbedarf und Auswirkung auf den Belehnungswert",
 ];
 const whyList = [
-  "Banken belehnen nur bis zum bankinternen Schätzwert — nicht nach dem Kaufpreis",
+  "Banken belehnen nur bis zum bankinternen Schätzwert, nicht nach dem Kaufpreis",
   "Ist der Preis zu hoch, muss der Käufer die Differenz aus eigenen Mitteln decken",
   "Sie haben eine stärkere Verhandlungsposition gegenüber dem Käufer",
   "Wir erkennen frühzeitig, wenn ein Objekt nicht voll finanzierbar ist",
@@ -38,6 +38,17 @@ export function PropertyValuationLead() {
   const sourceRef = useRef<HTMLSelectElement>(null);
   // Herkunft aus Kurzlinks wie /bewertung?q=instagram
   const quelleRef = useRef<string | null>(null);
+
+  // Adresse aus dem Einstiegsfeld (Startseite oder Verkaufsseite) übernehmen
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("nd-bewertung-adresse");
+      const field = formRef.current?.querySelector<HTMLInputElement>('input[name="address"]');
+      if (saved && field && !field.value) field.value = saved;
+    } catch {
+      // ohne Speicher einfach leer lassen
+    }
+  }, []);
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("quelle");
@@ -122,7 +133,7 @@ export function PropertyValuationLead() {
   const stepHints = [
     "Wählen Sie den passenden Typ, dann geht's direkt weiter.",
     "Je genauer Ihre Angaben, desto präziser die Bewertung.",
-    "Nur für die lokale Markteinschätzung — bleibt vertraulich.",
+    "Nur für die lokale Markteinschätzung, bleibt vertraulich.",
     "Fast geschafft! Wir melden uns mit Ihrer persönlichen Einschätzung.",
   ];
 
@@ -191,7 +202,7 @@ export function PropertyValuationLead() {
               <div className="rounded-2xl border border-line bg-ink p-6 lg:p-8">
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs uppercase tracking-wide text-ivory-dim/60">
-                    Schritt {step} von {TOTAL_STEPS} — {stepTitles[step - 1]}
+                    Schritt {step} von {TOTAL_STEPS}: {stepTitles[step - 1]}
                   </span>
                   {step > 1 && (
                     <button

@@ -29,11 +29,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   appleWebApp: { capable: true, title: "NoviDom", statusBarStyle: "default" },
   title: {
-    default: "NoviDom Immobilien AG — Ihr Zuhause verdient den besten Preis",
+    default: "NoviDom Immobilien AG | Ihr Zuhause verdient den besten Preis",
     template: "%s | NoviDom Immobilien AG",
   },
   description:
-    "NoviDom Immobilien AG verkauft Ihre Immobilie von der Nordwestschweiz bis zum Vierwaldstättersee transparent, schnell und persönlich — zur Provision ab 0.95%. Jetzt kostenlose Bewertung sichern.",
+    "NoviDom Immobilien AG verkauft Ihre Immobilie von der Nordwestschweiz bis zum Vierwaldstättersee transparent, schnell und persönlich, zur Provision ab 0.95%. Jetzt kostenlose Bewertung sichern.",
   keywords: [
     "Immobilienmakler Nordwestschweiz",
     "Immobilienmakler Basel",
@@ -51,15 +51,15 @@ export const metadata: Metadata = {
     locale: "de_CH",
     url: siteUrl,
     siteName: "NoviDom Immobilien AG",
-    title: "NoviDom Immobilien AG — Ihr Zuhause verdient den besten Preis",
+    title: "NoviDom Immobilien AG | Ihr Zuhause verdient den besten Preis",
     description:
-      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee — transparent, persönlich, zur Provision ab 0.95%.",
+      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zur Provision ab 0.95%.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "NoviDom Immobilien AG — Ihr Zuhause verdient den besten Preis",
+    title: "NoviDom Immobilien AG | Ihr Zuhause verdient den besten Preis",
     description:
-      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee — transparent, persönlich, zur Provision ab 0.95%.",
+      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zur Provision ab 0.95%.",
   },
   robots: { index: true, follow: true },
   alternates: { canonical: siteUrl },

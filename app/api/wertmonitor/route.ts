@@ -54,7 +54,7 @@ export async function POST(request: Request) {
       ]
         .filter(Boolean)
         .join(" · ") || null,
-      `Richtwert: ${formatChf(wert.low)} – ${formatChf(wert.high)}`,
+      `Richtwert: ${formatChf(wert.low)} bis ${formatChf(wert.high)}`,
       input.hypo_ablauf ? `Hypothek läuft ab: ${new Date(input.hypo_ablauf).toLocaleDateString("de-CH")}` : null,
     ]
       .filter(Boolean)
@@ -74,7 +74,7 @@ export async function POST(request: Request) {
         `Danke für Ihre Anmeldung. Hier Ihr erster Richtwert (${PRICE_STAND}):`,
         "",
         `${input.typ}, ${input.flaeche} m², ${input.region}`,
-        `Geschätzter Marktwert: ${formatChf(wert.low)} – ${formatChf(wert.high)}`,
+        `Geschätzter Marktwert: ${formatChf(wert.low)} bis ${formatChf(wert.high)}`,
         "",
         "Ab jetzt erhalten Sie jedes Quartal ein Update. Für eine genaue, bankanerkannte Bewertung antworten Sie einfach auf diese Mail.",
         input.hypo_ablauf ? "\nIhre Hypothek behalten wir im Blick und melden uns rechtzeitig vor dem Ablauf mit besseren Konditionen." : "",

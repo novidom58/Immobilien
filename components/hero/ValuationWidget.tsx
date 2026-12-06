@@ -44,7 +44,7 @@ export function ValuationWidget() {
           type: "valuation",
           name,
           email,
-          message: `Sofort-Richtwert: ${formatChf(result.low)} – ${formatChf(result.high)}\nObjekttyp: ${type}\nRegion: ${region}\nWohnfläche: ${area} m²`,
+          message: `Sofort-Richtwert: ${formatChf(result.low)} bis ${formatChf(result.high)}\nObjekttyp: ${type}\nRegion: ${region}\nWohnfläche: ${area} m²`,
         }),
       });
       if (!res.ok) {
@@ -134,10 +134,10 @@ export function ValuationWidget() {
             ) : (
               <>
                 <div className="font-display text-2xl font-semibold text-amber-soft">
-                  {formatChf(result.low)} – {formatChf(result.high)}
+                  {formatChf(result.low)} bis {formatChf(result.high)}
                 </div>
                 <p className="mt-1.5 text-[11px] leading-snug text-ivory-dim/60">
-                  Automatischer Richtwert auf Basis von Ø-Marktpreisen — keine
+                  Automatischer Richtwert auf Basis von Ø-Marktpreisen, keine
                   formelle Bewertung. Für eine exakte Einschätzung inkl.
                   Besichtigung:
                 </p>

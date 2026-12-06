@@ -27,7 +27,7 @@ export function ZinsEditor({ rates }: { rates: Rate[] }) {
       <div className="card-header">
         <div>
           <div className="card-title">Zinsbarometer</div>
-          <div className="card-sub">Richtzinsen in %, erscheinen auf der Finanzieren-Seite{stand ? ` · Stand ${stand}` : ""}. Einmal pro Woche aktualisieren.</div>
+          <div className="card-sub">Richtzinsen in %, erscheinen auf der Finanzieren-Seite{stand ? ` · Stand ${stand}` : ""}. Werden automatisch aus dem HypoCasa-CRM übernommen, sobald dort gespeichert wird; hier nur ändern, wenn die Schnittstelle nicht eingerichtet ist.</div>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 12, padding: "16px 20px 20px" }}>

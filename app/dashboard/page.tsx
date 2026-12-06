@@ -508,7 +508,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 </p>
               </div>
               <div className="flex flex-wrap gap-3">
-                <Link href="/leistungen/kaufen-verkaufen#kontakt" className="rounded-full bg-night px-5 py-3 text-sm font-semibold text-ink hover:bg-amber">
+                <Link href="/leistungen/verkaufen#kontakt" className="rounded-full bg-night px-5 py-3 text-sm font-semibold text-ink hover:bg-amber">
                   Kostenlose Bewertung
                 </Link>
                 <Link href="/expose-beispiel" className="rounded-full border border-line px-5 py-3 text-sm text-ivory hover:border-ivory">

@@ -58,7 +58,7 @@ export default async function RundgangPage() {
         </div>
         <p className="mt-6 text-xs text-ivory-dim">
           Grundriss aus dem Verkaufsplan nachgezeichnet, Flächen gerundet. Bei unseren Objekten kommt der exakte Giraffe360-Plan.{" "}
-          <Link href="/leistungen/kaufen-verkaufen#giraffe360" className="underline underline-offset-4">
+          <Link href="/leistungen/verkaufen#giraffe360" className="underline underline-offset-4">
             Mehr zu Giraffe360
           </Link>
         </p>

@@ -71,7 +71,7 @@ const COVERAGE = [
 export function VersicherungContent() {
   return (
     <>
-      <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-10">
+      <section id="situation" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-24 lg:px-10">
         <SectionLabel>Ihre Situation</SectionLabel>
         <h2 className="mb-10 mt-6 text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
           Was Sie jetzt <span className="text-amber-soft">wirklich brauchen.</span>
@@ -93,7 +93,7 @@ export function VersicherungContent() {
         </div>
       </section>
 
-      <section className="bg-ink-2 py-24">
+      <section id="deckungen" className="scroll-mt-24 bg-ink-2 py-24">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
           <SectionLabel>Deckungen im Überblick</SectionLabel>
           <h2 className="mb-10 mt-6 text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
@@ -113,7 +113,7 @@ export function VersicherungContent() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-28 lg:px-10 lg:py-36">
+      <section id="policen" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-28 lg:px-10 lg:py-36">
         <SectionLabel>Policen &amp; Schadenfall</SectionLabel>
         <h2 className="mb-10 mt-6 max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
           Alles an einem Ort, <span className="text-amber-soft">auch wenn etwas passiert.</span>
@@ -142,7 +142,7 @@ export function VersicherungContent() {
             </a>
           </div>
 
-          <div className="flex flex-col rounded-2xl border border-line bg-ink-2 p-8 lg:p-10">
+          <div id="schaden" className="flex scroll-mt-28 flex-col rounded-2xl border border-line bg-ink-2 p-8 lg:p-10">
             <LifeBuoy className="h-6 w-6 text-amber" strokeWidth={1.5} />
             <h3 className="mt-4 font-display text-2xl font-semibold text-ivory">Es ist etwas passiert?</h3>
             <ol className="mt-5 grid gap-4">
@@ -163,7 +163,7 @@ export function VersicherungContent() {
         </div>
 
         {/* Für Inhaber/innen von kleinen Firmen: Geschäftspolicen gleich mit */}
-        <div className="mt-4 rounded-2xl border border-line bg-ink-2 p-8 lg:p-10">
+        <div id="kmu" className="mt-4 scroll-mt-28 rounded-2xl border border-line bg-ink-2 p-8 lg:p-10">
           <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber">
             <Briefcase className="h-4 w-4" strokeWidth={1.5} />
             Für KMU und Selbständige

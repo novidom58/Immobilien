@@ -56,7 +56,7 @@ export function UmbauContent() {
       <BeforeAfterShowcase items={BEFORE_AFTER} />
       <UmbauIdeas />
 
-      <section className="mx-auto max-w-7xl px-6 pb-24 lg:px-10">
+      <section id="projekte" className="mx-auto max-w-7xl scroll-mt-24 px-6 pb-24 lg:px-10">
         <SectionLabel>Typische Projekte</SectionLabel>
         <h2 className="mb-3 mt-6 font-display text-3xl text-ivory lg:text-4xl">
           Was kostet <em>was?</em>
@@ -75,7 +75,7 @@ export function UmbauContent() {
         </div>
       </section>
 
-      <section className="bg-ink-2 py-24">
+      <section id="ablauf" className="scroll-mt-24 bg-ink-2 py-24">
         <div className="mx-auto max-w-5xl px-6 lg:px-10">
           <SectionLabel>So läuft es ab</SectionLabel>
           <h2 className="mb-10 mt-6 font-display text-3xl text-ivory lg:text-4xl">
@@ -95,7 +95,7 @@ export function UmbauContent() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-24 lg:px-10">
+      <section id="foerderung" className="mx-auto max-w-7xl scroll-mt-24 px-6 py-24 lg:px-10">
         <SectionLabel>Förderung &amp; Steuern</SectionLabel>
         <h2 className="mb-10 mt-6 font-display text-3xl text-ivory lg:text-4xl">
           Geld, das viele <em>liegen lassen.</em>

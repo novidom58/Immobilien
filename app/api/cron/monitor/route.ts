@@ -59,7 +59,7 @@ export async function GET(request: Request) {
         before && delta !== 0 ? `Veränderung zum letzten Quartal: ${delta > 0 ? "+" : "−"}${formatChf(Math.abs(delta))}` : "Gegenüber dem letzten Quartal stabil.",
         "",
         "Möchten Sie es genau wissen? Wir machen gerne eine kostenlose, bankanerkannte Bewertung vor Ort.",
-        `${SITE}/leistungen/kaufen-verkaufen`,
+        `${SITE}/leistungen/verkaufen`,
         "",
         "Keine Updates mehr? Einfach kurz antworten.",
         "",

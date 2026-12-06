@@ -187,7 +187,7 @@ export function Giraffe360Showcase() {
           ))}
         </div>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href="/leistungen/kaufen-verkaufen#kontakt" className="rounded-full bg-night px-7 py-4 text-sm font-semibold text-ink hover:bg-amber">
+          <Link href="/leistungen/verkaufen#kontakt" className="rounded-full bg-night px-7 py-4 text-sm font-semibold text-ink hover:bg-amber">
             Gratis-Bewertung mit Giraffe360-Beratung
           </Link>
           <Link href="/expose-beispiel" className="rounded-full border border-line px-7 py-4 text-sm font-semibold text-ivory hover:border-ivory">

@@ -28,6 +28,8 @@ export type ListingDetails = {
   grundriss?: { url: string; breite_m: number; ratio: number };
   highlights?: string[];
   merkmale?: string[];
+  /** Letzte Schritte des Verkaufs (Datum JJJJ-MM-TT), im Portal als Zeitstrahl */
+  abschluss?: { reservation?: string; notar?: string; notar_ort?: string; uebergabe?: string };
 };
 
 export const DETAIL_FIELDS = [

@@ -67,6 +67,9 @@ export const CRM_WEGWEISER: WegGruppe[] = [
 
 /** Neue Funktionen fürs Team, neueste zuerst. */
 export const NEUIGKEITEN: { datum: string; text: string; href?: string }[] = [
+  { datum: "2026-12-06", text: "Verkaufsmandat online: In der Kundenakte ins Portal legen, der Kunde unterschreibt dort und bekommt eine Bestätigung.", href: "/admin/kunden" },
+  { datum: "2026-12-06", text: "Inserate: Unter «Verkauf im Kundenportal» Kaufangebote, Preisvorschläge, Besichtigungen und Notar/Übergabe eintragen. Der Verkäufer antwortet im Portal, Sie bekommen eine Mail.", href: "/admin/inserate" },
+  { datum: "2026-12-06", text: "Kunden bekommen bei Neuem automatisch eine kurze Mail und auf Wunsch eine Push-Mitteilung aufs Handy.", href: "/admin/hilfe" },
   { datum: "2026-11-21", text: "Wegweiser: diese Seite. Suchen statt suchen.", href: "/admin/hilfe" },
   { datum: "2026-11-21", text: "Social Media: Für jedes Objekt fertige Instagram-Bilder und Texte.", href: "/admin/social" },
   { datum: "2026-11-21", text: "Morgenmail: neu mit ablaufenden Mandaten und «Social-Media-Beitrag bereit».", href: "/admin" },

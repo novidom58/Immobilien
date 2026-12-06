@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getStaff } from "@/lib/roles";
 import { CRM_WEGWEISER, NEUIGKEITEN } from "@/lib/wegweiser";
 import { Wegweiser } from "@/components/admin/Wegweiser";
+import { PushKeySetup } from "@/components/admin/PushKeySetup";
 
 export const metadata: Metadata = {
   title: "Wo finde ich was? — Admin",
@@ -27,6 +28,7 @@ export default async function HilfePage() {
         </div>
       </div>
       <Wegweiser gruppen={gruppen} />
+      {isPartner && !(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) && <PushKeySetup />}
 
       <div className="card" style={{ marginTop: 20 }}>
         <div className="card-header">

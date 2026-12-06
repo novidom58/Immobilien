@@ -26,6 +26,10 @@ import { regionFromPostal } from "@/lib/region";
 import { formatChf } from "@/lib/valuation";
 import { mandatPunkte, type Mandat } from "@/lib/mandat";
 import { MandatSign } from "@/components/portal/MandatSign";
+import { AbschlussZeitstrahl, Angebote, Besichtigungen, PreisFreigabe, type PortalAngebot, type PortalPreis, type PortalTermin } from "@/components/portal/VerkaufAktionen";
+import { DocChecklist, verkaufUnterlagen } from "@/components/DocChecklist";
+import { PushToggle } from "@/components/portal/PushToggle";
+import { asDetails } from "@/lib/listingDetails";
 
 export const metadata: Metadata = {
   title: "Kundenportal",
@@ -46,6 +50,7 @@ type Listing = {
   property_type: string | null;
   living_area: number | null;
   postal_code: string | null;
+  details: unknown;
 };
 
 /**
@@ -53,6 +58,11 @@ type Listing = {
  * die Anzahl gezeigt, nie wer. Liest mit dem Service-Role-Key, weil
  * Verkäufer die CRM-Tabelle nicht sehen dürfen.
  */
+/** Termine ab gestern (Besichtigungen im Portal). */
+function sinceYesterday() {
+  return new Date(Date.now() - 86_400_000).toISOString();
+}
+
 function serviceClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -108,7 +118,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const [listingsRes, planRes, profileRes, publicRes, crm] = await Promise.all([
     supabase
       .from("listings")
-      .select("id, address, city, status, views, tour_views, expose_downloads, viewing_requests, price_chf, rooms, property_type, living_area, postal_code")
+      .select("id, address, city, status, views, tour_views, expose_downloads, viewing_requests, price_chf, rooms, property_type, living_area, postal_code, details")
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false }),
     supabase.from("customer_plans").select("*").eq("user_id", user.id).maybeSingle(),
@@ -128,6 +138,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   let photos: { url: string }[] = [];
   let matchingBuyers: { total: number; withPass: number } | null = null;
   let feedback: ViewingFeedback[] = [];
+  let angebote: PortalAngebot[] = [];
+  let preisVorschlag: PortalPreis | null = null;
+  let besichtigungen: PortalTermin[] = [];
 
   if (listing) {
     const [buyers, feedbackRes, activityRes, documentsRes, photosRes] = await Promise.all([
@@ -146,6 +159,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         .eq("listing_id", listing.id)
         .order("sort_order", { ascending: true }),
     ]);
+    // Angebote und Preisvorschläge liest der Verkäufer selbst (RLS), Termine nur
+    // über den Server und ohne Namen oder Notizen der Interessenten.
+    const [angeboteRes, preisRes, termineRes] = await Promise.all([
+      supabase.from("kaufangebote").select("id, betrag_chf, kaeufer, finanzierung, bedingungen, gueltig_bis, status, gegen_chf, created_at").eq("listing_id", listing.id).neq("status", "zurueckgezogen").order("created_at", { ascending: false }),
+      supabase.from("preisvorschlaege").select("id, alt_chf, neu_chf, begruendung, status, created_at").eq("listing_id", listing.id).eq("status", "offen").order("created_at", { ascending: false }).limit(1),
+      serviceClient()
+        ?.from("termine")
+        .select("id, starts_at, verkaeufer_status")
+        .eq("listing_id", listing.id)
+        .eq("type", "besichtigung")
+        .gte("starts_at", sinceYesterday())
+        .order("starts_at")
+        .limit(12) ?? Promise.resolve({ data: null }),
+    ]);
+    angebote = (angeboteRes.data as PortalAngebot[] | null) ?? [];
+    preisVorschlag = (preisRes.data as PortalPreis[] | null)?.[0] ?? null;
+    besichtigungen = (termineRes.data as PortalTermin[] | null) ?? [];
     matchingBuyers = buyers;
     feedback = (feedbackRes.data as ViewingFeedback[] | null) ?? [];
     activity = activityRes.data ?? [];
@@ -262,6 +292,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     mandatPdf = signed?.signedUrl ?? null;
   }
   const mandatOffen = mandat?.status === "offen";
+  const angeboteOffen = angebote.filter((a) => a.status === "neu").length;
+  const termineOffen = besichtigungen.filter((t) => !t.verkaeufer_status && new Date(t.starts_at) > new Date()).length;
+  const abschluss = listing ? asDetails(listing.details).abschluss : undefined;
+  const todo = (mandatOffen ? 1 : 0) + (preisVorschlag ? 1 : 0) + angeboteOffen + termineOffen;
 
   const sectionClass = "mt-8 scroll-mt-6";
   const sectionHead = "font-display text-xl font-semibold text-ivory";
@@ -276,9 +310,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // ---------- Reiter «Übersicht» ----------
   const overview = (
     <>
-      {mandatOffen && (
-        <div className="mb-3">
-          <ProgressHint title="Verkaufsmandat unterschreiben" sub="Liegt für Sie bereit, dauert zwei Minuten" href="#mandat" />
+      {todo > 0 && (
+        <div className="mb-3 grid gap-2">
+          {mandatOffen && <ProgressHint title="Verkaufsmandat unterschreiben" sub="Liegt für Sie bereit, dauert zwei Minuten" href="#mandat" />}
+          {angeboteOffen > 0 && (
+            <ProgressHint title={angeboteOffen === 1 ? "Neues Kaufangebot" : `${angeboteOffen} neue Kaufangebote`} sub="Annehmen, ablehnen oder Gegenangebot" href="#angebote" />
+          )}
+          {preisVorschlag && <ProgressHint title="Preisanpassung freigeben" sub={`Vorschlag: ${formatChf(preisVorschlag.neu_chf)}`} href="#preis" />}
+          {termineOffen > 0 && (
+            <ProgressHint title={termineOffen === 1 ? "Besichtigung bestätigen" : `${termineOffen} Besichtigungen bestätigen`} sub="Kurz bestätigen, dass es passt" href="#besichtigungen" />
+          )}
         </div>
       )}
       {listing ? (
@@ -523,6 +564,25 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     </section>
   );
 
+  const verkaufAktionen = listing && (preisVorschlag || angebote.length > 0 || besichtigungen.length > 0 || abschluss) && (
+    <div className="mb-8 grid gap-4">
+      {preisVorschlag && <PreisFreigabe vorschlag={preisVorschlag} />}
+      {angebote.length > 0 && <Angebote angebote={angebote} />}
+      {besichtigungen.length > 0 && <Besichtigungen termine={besichtigungen} />}
+      {abschluss && <AbschlussZeitstrahl abschluss={abschluss} />}
+    </div>
+  );
+
+  const unterlagenSection = (listing || mandat) && listing?.status !== "sold" && (
+    <section id="unterlagen" className={sectionClass}>
+      <h2 className={sectionHead}>Unterlagen für den Verkauf</h2>
+      <p className={sectionIntro}>Was Käufer und Banken sehen wollen. Laden Sie hoch, was Sie haben, den Rest besorgen wir gemeinsam.</p>
+      <div className="mt-3">
+        <DocChecklist title="Checkliste" items={verkaufUnterlagen(listing?.property_type === "Wohnung")} />
+      </div>
+    </section>
+  );
+
   const mandatSection = mandat && (
     <section id="mandat" className="mb-8 scroll-mt-6">
       <MandatSign
@@ -665,6 +725,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <MoreRow icon={BookOpen} title="Ratgeber" status="Kurz gelesen, besser entschieden" href="/ratgeber" />
       </div>
 
+      <div className="mt-4">
+        <PushToggle />
+      </div>
+
       <section id="dokumente" className={sectionClass}>
         <h2 className={sectionHead}>Dokumente</h2>
         <p className={sectionIntro}>Laden Sie Ihre Unterlagen hier hoch. Ihr NoviDom-Team sieht sie sofort.</p>
@@ -725,12 +789,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     {
       id: "immobilie",
       label: "Immobilie",
-      badge: mandatOffen ? 1 : undefined,
+      badge: todo || undefined,
       title: listing ? "Mein Verkauf" : "Meine Immobilie",
       content: (
         <>
           {mandatSection}
+          {verkaufAktionen}
           {verkaufSection}
+          {unterlagenSection}
           {eigentumSection}
           {verkaufenCta}
         </>

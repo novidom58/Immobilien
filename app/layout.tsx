@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { SmoothScroll } from "@/lib/providers/smooth-scroll";
 import { Loader } from "@/components/Loader";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -10,16 +10,21 @@ import "./globals.css";
 import { OFFICES } from "@/lib/offices";
 import { SOCIAL_LINKS } from "@/lib/constants";
 
-const inter = Inter({
+// Schriften liegen im Projekt (app/fonts), damit der Build nicht von
+// Google Fonts abhängt (dort brach der Vercel-Build schon ab).
+const inter = localFont({
+  src: "./fonts/inter-latin-var.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
+  weight: "100 900",
   display: "swap",
 });
 
-const mono = JetBrains_Mono({
+const mono = localFont({
+  src: [
+    { path: "./fonts/jetbrains-mono-latin-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/jetbrains-mono-latin-500.woff2", weight: "500", style: "normal" },
+  ],
   variable: "--font-mono-tech",
-  subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
 });
 

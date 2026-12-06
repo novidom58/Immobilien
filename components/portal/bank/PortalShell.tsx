@@ -19,6 +19,11 @@ const ICONS = { uebersicht: LayoutGrid, immobilie: Home, kaufen: Search, planer:
 // Frühere Sprungmarken (Mails, Formulare, Wegweiser) führen zum passenden Reiter
 const SECTION_TAB: Record<string, PortalTabId> = {
   mandat: "immobilie",
+  angebote: "immobilie",
+  preis: "immobilie",
+  besichtigungen: "immobilie",
+  abschluss: "immobilie",
+  unterlagen: "immobilie",
   verkauf: "immobilie",
   eigentum: "immobilie",
   verkaufen: "immobilie",

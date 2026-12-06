@@ -14,6 +14,7 @@ import { sendBuyerAlerts } from "@/lib/buyerAlert";
 import { sendSaronAlarm } from "@/lib/saronAlarm";
 import { authErrorText } from "@/lib/authErrors";
 import { mailMandatBereit } from "@/lib/mandat";
+import { notifyListingOwner, sendPush, serviceClient as notifyClient } from "@/lib/notify";
 
 const VALID_STATUS = ["active", "reserved", "sold", "draft"] as const;
 const VALID_TYPES = ["Haus", "Wohnung", "Stockwerkeigentum", "Rendite", "Andere"] as const;
@@ -1196,11 +1197,14 @@ export async function createTermin(formData: FormData) {
     type,
     starts_at: startsAt.toISOString(),
     customer_id: customerId || null,
+    listing_id: String(formData.get("listing_id") || "").trim() || null,
     berater: berater || null,
     notes: notes || null,
   });
 
   if (error) return { error: error.message };
+  const terminListing = String(formData.get("listing_id") || "").trim();
+  if (terminListing && type === "besichtigung") await notifyListingOwner(terminListing, "besichtigungen");
 
   revalidatePath("/admin", "layout");
   return { error: null };
@@ -1788,6 +1792,8 @@ export async function createMandat(customerId: string, formData: FormData) {
   });
   if (error) return { error: error.message.includes("mandate") ? "Bitte zuerst in Supabase das SQL «Verkaufsmandat online» ausführen." : error.message };
 
+  const pushAdmin = notifyClient();
+  if (pushAdmin) await sendPush(pushAdmin, userId, "/dashboard#mandat").catch(() => 0);
   const mailed = customer.email ? await mailMandatBereit(customer.email as string, (customer.full_name as string | null) ?? null) : false;
   await supabase
     .from("customer_activity")
@@ -1814,4 +1820,148 @@ export async function listMandate(customerId: string) {
     .order("created_at", { ascending: false });
   if (error) return { error: error.message.includes("mandate") ? "SQL «Verkaufsmandat online» noch nicht ausgeführt." : error.message, rows: [] };
   return { error: null, rows: data ?? [] };
+}
+
+/** Einmalig: Schlüsselpaar für Push-Mitteilungen erzeugen (nur Partner, nur solange keins eingerichtet ist). */
+export async function generatePushKeys() {
+  const { supabase, error: authError } = await requireAdmin();
+  if (!supabase) return { error: authError, publicKey: null, privateKey: null };
+  if (process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY) {
+    return { error: "Push ist bereits eingerichtet.", publicKey: null, privateKey: null };
+  }
+  const webpush = (await import("web-push")).default;
+  const keys = webpush.generateVAPIDKeys();
+  return { error: null, publicKey: keys.publicKey, privateKey: keys.privateKey };
+}
+
+
+// ---------------------------------------------------------------------
+// Verkauf im Portal: Angebote, Preisvorschläge, Besichtigungen, Abschluss.
+// Geschrieben mit dem Login des Teams (RLS: Partner alle, Mitarbeitende
+// eigene Objekte). Der Verkäufer wird danach benachrichtigt.
+// ---------------------------------------------------------------------
+function chfInput(value: FormDataEntryValue | null) {
+  const n = Number(String(value ?? "").replace(/['’\s]/g, "").replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+
+export async function listVerkauf(listingId: string) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError, angebote: [], vorschlaege: [], termine: [] };
+  const [a, v, t] = await Promise.all([
+    supabase.from("kaufangebote").select("*").eq("listing_id", listingId).order("created_at", { ascending: false }),
+    supabase.from("preisvorschlaege").select("*").eq("listing_id", listingId).order("created_at", { ascending: false }),
+    supabase
+      .from("termine")
+      .select("id, starts_at, type, verkaeufer_status, verkaeufer_notiz")
+      .eq("listing_id", listingId)
+      .gte("starts_at", new Date(Date.now() - 14 * 86_400_000).toISOString())
+      .order("starts_at"),
+  ]);
+  const missing = [a.error, v.error].some((e) => e && /kaufangebote|preisvorschlaege/.test(e.message));
+  return {
+    error: missing ? "Bitte zuerst in Supabase das SQL «Verkauf im Portal» ausführen." : null,
+    angebote: a.data ?? [],
+    vorschlaege: v.data ?? [],
+    termine: t.data ?? [],
+  };
+}
+
+export async function addKaufangebot(listingId: string, formData: FormData) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const betrag = chfInput(formData.get("betrag_chf"));
+  if (!betrag) return { error: "Bitte den Betrag angeben." };
+  const text = (k: string) => String(formData.get(k) ?? "").trim() || null;
+  const { error } = await supabase.from("kaufangebote").insert({
+    listing_id: listingId,
+    betrag_chf: betrag,
+    kaeufer: text("kaeufer"),
+    finanzierung: text("finanzierung"),
+    bedingungen: text("bedingungen"),
+    gueltig_bis: text("gueltig_bis"),
+  });
+  if (error) return { error: error.message };
+  await supabase.from("listing_activity").insert({ listing_id: listingId, text: "Neues Kaufangebot erhalten" });
+  await notifyListingOwner(listingId, "angebote", { force: true });
+  return { error: null };
+}
+
+export async function withdrawKaufangebot(id: string) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const { error } = await supabase.from("kaufangebote").update({ status: "zurueckgezogen" }).eq("id", id).in("status", ["neu", "gegenangebot"]);
+  return { error: error?.message ?? null };
+}
+
+export async function addPreisvorschlag(listingId: string, formData: FormData) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const neu = chfInput(formData.get("neu_chf"));
+  if (!neu) return { error: "Bitte den neuen Preis angeben." };
+  const { data: listing } = await supabase.from("listings").select("price_chf").eq("id", listingId).maybeSingle();
+  await supabase.from("preisvorschlaege").update({ status: "zurueckgezogen" }).eq("listing_id", listingId).eq("status", "offen");
+  const { error } = await supabase.from("preisvorschlaege").insert({
+    listing_id: listingId,
+    alt_chf: (listing?.price_chf as number | null) ?? null,
+    neu_chf: neu,
+    begruendung: String(formData.get("begruendung") ?? "").trim() || null,
+  });
+  if (error) return { error: error.message };
+  await notifyListingOwner(listingId, "preis", { force: true });
+  return { error: null };
+}
+
+export async function withdrawPreisvorschlag(id: string) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const { error } = await supabase.from("preisvorschlaege").update({ status: "zurueckgezogen" }).eq("id", id).eq("status", "offen");
+  return { error: error?.message ?? null };
+}
+
+/** Besichtigung für ein Objekt eintragen. Der Verkäufer sieht nur Datum und Zeit. */
+export async function addBesichtigung(listingId: string, formData: FormData) {
+  const { supabase, error: authError, berater } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const date = String(formData.get("date") ?? "").trim();
+  const time = String(formData.get("time") ?? "").trim() || "10:00";
+  const startsAt = new Date(`${date}T${time}:00`);
+  if (!date || Number.isNaN(startsAt.getTime())) return { error: "Bitte Datum und Zeit angeben." };
+  const { data: listing } = await supabase.from("listings").select("address, city, berater").eq("id", listingId).maybeSingle();
+  const { error } = await supabase.from("termine").insert({
+    title: `Besichtigung ${listing?.address ?? ""}${listing?.city ? `, ${listing.city}` : ""}`.trim(),
+    type: "besichtigung",
+    starts_at: startsAt.toISOString(),
+    listing_id: listingId,
+    berater: berater ?? ((listing?.berater as string | null) || null),
+    notes: String(formData.get("notes") ?? "").trim() || null,
+  });
+  if (error) return { error: error.message };
+  await notifyListingOwner(listingId, "besichtigungen");
+  revalidatePath("/admin", "layout");
+  return { error: null };
+}
+
+/** Reservation, Notartermin und Übergabe (Zeitstrahl im Portal). */
+export async function setAbschluss(listingId: string, formData: FormData) {
+  const { supabase, error: authError } = await requireStaff();
+  if (!supabase) return { error: authError };
+  const { data: row } = await supabase.from("listings").select("details").eq("id", listingId).maybeSingle();
+  const details = { ...((row?.details as Record<string, unknown> | null) ?? {}) };
+  const v = (k: string) => String(formData.get(k) ?? "").trim() || undefined;
+  const abschluss = { reservation: v("reservation"), notar: v("notar"), notar_ort: v("notar_ort"), uebergabe: v("uebergabe") };
+  if (Object.values(abschluss).some(Boolean)) details.abschluss = abschluss;
+  else delete details.abschluss;
+  const { error } = await supabase.from("listings").update({ details }).eq("id", listingId);
+  if (error) return { error: error.message.includes("details") ? "Bitte zuerst in Supabase das SQL «Objekt-Eckdaten» ausführen." : error.message };
+  await notifyListingOwner(listingId, "abschluss", { force: true });
+  revalidatePath("/admin/inserate");
+  return { error: null };
+}
+
+/** Nach dem Hochladen von Dokumenten zum Objekt: Verkäufer benachrichtigen. */
+export async function notifyOwnerDocuments(listingId: string) {
+  const { supabase } = await requireStaff();
+  if (!supabase) return;
+  await notifyListingOwner(listingId, "verkauf");
 }

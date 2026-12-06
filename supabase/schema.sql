@@ -1013,3 +1013,76 @@ create policy "mandate_admin_all" on mandate for all using (public.is_admin());
 drop policy if exists "mandate_staff_select" on mandate;
 create policy "mandate_staff_select" on mandate for select
   using (public.my_berater() is not null and berater = public.my_berater());
+
+-- ---------------------------------------------------------------------
+-- Verkauf im Portal: Benachrichtigungen, Push, Kaufangebote,
+-- Preisvorschläge und Besichtigungen für Verkäufer.
+-- Verkäufer lesen Angebote und Preisvorschläge ihres Objekts; antworten
+-- läuft über /api/verkauf/* mit dem Service-Key. Termine sehen Verkäufer
+-- nur über den Server (ohne Namen oder Notizen der Interessenten).
+-- ---------------------------------------------------------------------
+alter table profiles add column if not exists portal_notified_at timestamptz;
+
+create table if not exists push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table push_subscriptions enable row level security;
+drop policy if exists "push_subscriptions_own" on push_subscriptions;
+create policy "push_subscriptions_own" on push_subscriptions for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists kaufangebote (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings (id) on delete cascade,
+  betrag_chf integer not null,
+  kaeufer text,
+  finanzierung text,
+  bedingungen text,
+  gueltig_bis date,
+  status text not null default 'neu' check (status in ('neu', 'angenommen', 'abgelehnt', 'gegenangebot', 'zurueckgezogen')),
+  gegen_chf integer,
+  antwort text,
+  beantwortet_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table kaufangebote enable row level security;
+drop policy if exists "kaufangebote_admin_all" on kaufangebote;
+create policy "kaufangebote_admin_all" on kaufangebote for all using (public.is_admin());
+drop policy if exists "kaufangebote_staff" on kaufangebote;
+create policy "kaufangebote_staff" on kaufangebote for all
+  using (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()))
+  with check (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()));
+drop policy if exists "kaufangebote_owner_select" on kaufangebote;
+create policy "kaufangebote_owner_select" on kaufangebote for select
+  using (exists (select 1 from listings l where l.id = listing_id and l.owner_id = auth.uid()));
+
+create table if not exists preisvorschlaege (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings (id) on delete cascade,
+  alt_chf integer,
+  neu_chf integer not null,
+  begruendung text,
+  status text not null default 'offen' check (status in ('offen', 'freigegeben', 'abgelehnt', 'zurueckgezogen')),
+  antwort text,
+  beantwortet_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table preisvorschlaege enable row level security;
+drop policy if exists "preisvorschlaege_admin_all" on preisvorschlaege;
+create policy "preisvorschlaege_admin_all" on preisvorschlaege for all using (public.is_admin());
+drop policy if exists "preisvorschlaege_staff" on preisvorschlaege;
+create policy "preisvorschlaege_staff" on preisvorschlaege for all
+  using (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()))
+  with check (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()));
+drop policy if exists "preisvorschlaege_owner_select" on preisvorschlaege;
+create policy "preisvorschlaege_owner_select" on preisvorschlaege for select
+  using (exists (select 1 from listings l where l.id = listing_id and l.owner_id = auth.uid()));
+
+alter table termine add column if not exists verkaeufer_status text check (verkaeufer_status in ('bestaetigt', 'passt_nicht'));
+alter table termine add column if not exists verkaeufer_notiz text;
+alter table termine add column if not exists verkaeufer_at timestamptz;

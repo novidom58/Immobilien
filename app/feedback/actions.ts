@@ -1,5 +1,7 @@
 "use server";
 
+import { notifyListingOwner } from "@/lib/notify";
+
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,6 +47,7 @@ export async function submitFeedback(listingId: string, formData: FormData) {
     if (error) return { error: "Speichern hat nicht geklappt. Bitte später nochmals versuchen." };
     const parts = [row.rating ? `${row.rating}/5 Sterne` : null, row.interesse ? `Interesse: ${row.interesse}` : null].filter(Boolean);
     await admin.from("listing_activity").insert({ listing_id: listingId, text: `Neues Besichtigungsfeedback${parts.length ? ` (${parts.join(", ")})` : ""}` });
+    await notifyListingOwner(listingId, "verkauf");
     return { error: null };
   }
 

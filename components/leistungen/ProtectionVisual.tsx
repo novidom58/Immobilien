@@ -86,7 +86,7 @@ export function ProtectionVisual() {
   const ring = RINGS[active];
 
   return (
-    <section ref={ref} className="relative mx-auto max-w-7xl px-4 lg:h-[230vh] lg:px-10">
+    <section ref={ref} id="ringe" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 lg:h-[230vh] lg:px-10">
       <div className="overflow-hidden rounded-[28px] border lg:sticky lg:top-20 border-line bg-gradient-to-br from-ink-2 via-white to-ink p-5 sm:p-10">
         <div className="text-center">
           <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-ivory-dim">Rundum-Schutz · von innen nach aussen</div>

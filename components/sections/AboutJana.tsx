@@ -9,7 +9,7 @@ const competences = ["Immobilienverkauf", "Bewertung", "Finanzierung", "Vermarkt
 const PEOPLE = [
   {
     name: "Walter Binggeli",
-    role: "Geschäftsführer · VR-Präsident",
+    role: "Geschäftsführer",
     text: "Führt NoviDom und sorgt dafür, dass Sie vom ersten Gespräch bis zum Notartermin gut begleitet sind.",
     email: "walter.binggeli@novidom-immo.ch",
   },

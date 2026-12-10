@@ -42,11 +42,11 @@ export function PriceCheck({
       </div>
       <div className="mt-3 grid grid-cols-2 gap-3 text-sm">
         <div>
-          <div className="font-display text-xl text-ivory">{formatChf(price / area)}/m²</div>
+          <div className="font-display text-lg text-ivory sm:text-xl">{formatChf(price / area)}/m²</div>
           <div className="text-[11px] text-ivory-dim">Ihr Angebotspreis</div>
         </div>
         <div>
-          <div className="font-display text-xl text-ivory">{formatChf(ref.mid / area)}/m²</div>
+          <div className="font-display text-lg text-ivory sm:text-xl">{formatChf(ref.mid / area)}/m²</div>
           <div className="text-[11px] text-ivory-dim">Richtwert Region</div>
         </div>
       </div>

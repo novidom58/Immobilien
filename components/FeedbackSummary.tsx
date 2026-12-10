@@ -26,7 +26,7 @@ export function FeedbackSummary({ items }: { items: ViewingFeedback[] }) {
             <Star className="h-5 w-5 fill-amber text-amber" strokeWidth={1.5} />
             {s.avg ? s.avg.toFixed(1) : "—"}
           </div>
-          <div className="mt-1 text-[11px] text-ivory-dim">Ø Bewertung aus {s.total} Feedback(s)</div>
+          <div className="mt-1 text-[11px] text-ivory-dim">Ø Bewertung aus {s.total} {s.total === 1 ? "Feedback" : "Feedbacks"}</div>
         </div>
         <div className="grid content-center gap-1.5 rounded-xl bg-ink p-4">
           <div className="text-[11px] uppercase tracking-wide text-ivory-dim">Preis</div>

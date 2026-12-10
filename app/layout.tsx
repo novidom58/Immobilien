@@ -38,7 +38,7 @@ export const metadata: Metadata = {
     template: "%s | NoviDom Immobilien AG",
   },
   description:
-    "NoviDom Immobilien AG verkauft Ihre Immobilie von der Nordwestschweiz bis zum Vierwaldstättersee transparent, schnell und persönlich, zur Provision ab 0.95%. Jetzt kostenlose Bewertung sichern.",
+    "NoviDom Immobilien AG verkauft Ihre Immobilie von der Nordwestschweiz bis zum Vierwaldstättersee transparent, schnell und persönlich, zu einer Provision ab 0.95 %. Jetzt kostenlose Bewertung sichern.",
   keywords: [
     "Immobilienmakler Nordwestschweiz",
     "Immobilienmakler Basel",
@@ -58,13 +58,13 @@ export const metadata: Metadata = {
     siteName: "NoviDom Immobilien AG",
     title: "NoviDom Immobilien AG | Ihr Zuhause verdient den besten Preis",
     description:
-      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zur Provision ab 0.95%.",
+      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zu einer Provision ab 0.95 %.",
   },
   twitter: {
     card: "summary_large_image",
     title: "NoviDom Immobilien AG | Ihr Zuhause verdient den besten Preis",
     description:
-      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zur Provision ab 0.95%.",
+      "Immobilien verkaufen von der Nordwestschweiz bis zum Vierwaldstättersee: transparent, persönlich, zu einer Provision ab 0.95 %.",
   },
   robots: { index: true, follow: true },
   alternates: { canonical: siteUrl },
@@ -72,7 +72,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#faf9f6",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 const jsonLd = {
@@ -80,7 +80,7 @@ const jsonLd = {
   "@type": "RealEstateAgent",
   name: "NoviDom Immobilien AG",
   description:
-    "Moderner Real-Estate-Partner für den Immobilienverkauf von der Nordwestschweiz bis zum Vierwaldstättersee mit einer Provision ab 0.95%.",
+    "Moderner Immobilienpartner für den Verkauf von der Nordwestschweiz bis zum Vierwaldstättersee mit einer Provision ab 0.95 %.",
   url: siteUrl,
   areaServed: [
     { "@type": "Place", name: "Nordwestschweiz" },
@@ -90,7 +90,7 @@ const jsonLd = {
     { "@type": "Place", name: "Kanton Zug" },
     { "@type": "Place", name: "Kanton Luzern" },
   ],
-  priceRange: "ab 0.95% Provision",
+  priceRange: "ab 0.95 % Provision",
   email: "verkaufen@novidom-immo.ch",
   sameAs: SOCIAL_LINKS.map((s) => s.href),
   address: OFFICES.map((office) => ({

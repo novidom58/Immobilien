@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Scan } from "lucide-react";
 
 // Offizielle Matterport-Demo-Tour (discover.matterport.com) - kein echtes
-// NoviDom-Objekt, dient nur als Beispiel, damit Interessent:innen wissen,
+// NoviDom-Objekt, dient nur als Beispiel, damit Interessenten wissen,
 // was ein 3D-Rundgang überhaupt ist, bevor sie ihr eigenes Objekt scannen
 // lassen. Sobald ein echter Rundgang zu einem Inserat existiert, wird dort
 // (siehe app/immobilien/[id]/page.tsx) automatisch der echte eingebettet.
@@ -28,7 +28,7 @@ export function MatterportDemo() {
                 Noch nie einen 3D-Rundgang gesehen?
               </span>
               <span className="text-sm text-ivory-dim">
-                Beispiel ansehen: So navigieren Interessent:innen später durch Ihr Objekt.
+                Beispiel ansehen: So navigieren Interessenten später durch Ihr Objekt.
               </span>
             </span>
           </span>

@@ -35,14 +35,14 @@ export const ARTICLES: RatgeberArticle[] = [
       {
         heading: "Was die SNB entschieden hat",
         paragraphs: [
-          "Die Inflation lag im August 2026 bei 0,8 %. SNB-Präsident Martin Schlegel erwartet, dass sie 2027 wieder sinkt, und sah deshalb keinen Grund für eine Erhöhung. Der nächste Zinsentscheid ist am 10. Dezember 2026.",
+          "Die Inflation lag im August 2026 bei 0.8 %. SNB-Präsident Martin Schlegel erwartet, dass sie 2027 wieder sinkt, und sah deshalb keinen Grund für eine Erhöhung. Der nächste Zinsentscheid ist am 10. Dezember 2026.",
           "Ein Teil der Beobachter hält eine Erhöhung im Dezember für wahrscheinlicher als bisher, andere rechnen erst 2027 damit. Sicher ist: Der Spielraum nach unten ist bei 0 % weitgehend ausgeschöpft.",
         ],
       },
       {
         heading: "Warum Festhypotheken trotzdem steigen",
         paragraphs: [
-          "Banken refinanzieren eine Festhypothek über die ganze Laufzeit. Erwartet der Markt in einigen Jahren höhere Zinsen, werden lange Laufzeiten heute schon teurer. Eine Auswertung nennt für fünfjährige Festhypotheken 1,81 % am 22. September 2026, nach 1,31 % im Juni 2025.",
+          "Banken refinanzieren eine Festhypothek über die ganze Laufzeit. Erwartet der Markt in einigen Jahren höhere Zinsen, werden lange Laufzeiten heute schon teurer. Eine Auswertung nennt für fünfjährige Festhypotheken 1.81 % am 22. September 2026, nach 1.31 % im Juni 2025.",
           "Dazu kommen strengere Vorgaben für die Banken. Seit der Umsetzung von Basel III und der Kritik der FINMA an zu lockerer Vergabe sind die Margen laut Berichten gestiegen.",
         ],
       },
@@ -143,11 +143,11 @@ export const ARTICLES: RatgeberArticle[] = [
     category: "Versichern",
     title: "Nach dem Hagel vom 28. August: So prüfen Sie Ihre Deckung",
     description:
-      "Über 1,7 Milliarden Franken Schaden: Wer bei Hagel für Gebäude, Hausrat und Auto zahlt, was Sie jetzt tun müssen und wie Sie Unterversicherung vermeiden.",
+      "Über 1.7 Milliarden Franken Schaden: Wer bei Hagel für Gebäude, Hausrat und Auto zahlt, was Sie jetzt tun müssen und wie Sie Unterversicherung vermeiden.",
     published: "2026-10-20",
     updated: "2026-10-20",
     readingMinutes: 4,
-    lead: "Swiss Re schätzt die versicherten Schäden des Unwetters vom 28. August 2026 auf über 1,7 Milliarden Franken, davon rund 800 Millionen an Fahrzeugen. Allein bei der Gebäudeversicherung des Kantons Zürich gingen über 20'000 Meldungen ein. Drei Versicherungen sind bei Hagel zuständig, und bei jeder lohnt sich ein Blick auf die Versicherungssumme.",
+    lead: "Swiss Re schätzt die versicherten Schäden des Unwetters vom 28. August 2026 auf über 1.7 Milliarden Franken, davon rund 800 Millionen an Fahrzeugen. Allein bei der Gebäudeversicherung des Kantons Zürich gingen über 20'000 Meldungen ein. Drei Versicherungen sind bei Hagel zuständig, und bei jeder lohnt sich ein Blick auf die Versicherungssumme.",
     sections: [
       {
         heading: "Wer zahlt was",
@@ -183,7 +183,7 @@ export const ARTICLES: RatgeberArticle[] = [
       text: "Policen hochladen, wir zeigen Lücken, doppelte Deckungen und Sparpotenzial. Dazu die Schadenfall-Hilfe.",
     },
     sources: [
-      { label: "cash-online: Hagelsturm kostet Versicherer über 1,7 Milliarden Franken", url: "https://www.cash-online.de/a/hagelsturm-in-der-schweiz-kostet-versicherer-ueber-17-milliarden-franken-727575/" },
+      { label: "cash-online: Hagelsturm kostet Versicherer über 1.7 Milliarden Franken", url: "https://www.cash-online.de/a/hagelsturm-in-der-schweiz-kostet-versicherer-ueber-17-milliarden-franken-727575/" },
       { label: "SRF: Unwetter kommen die Schweiz immer teurer zu stehen", url: "https://www.srf.ch/news/schweiz/hagel-starkregen-und-sturm-gewitter-vom-freitag-bringen-versicherungen-an-den-anschlag" },
       { label: "NZZ: Hagel vom 28. August verursachte doppelt so viele Schäden", url: "https://www.nzz.ch/zuerich/zuerich-doppelt-so-viele-hagelschaeden-wie-bisher-angenommen-ld.10024231" },
     ],

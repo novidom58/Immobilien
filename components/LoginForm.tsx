@@ -15,10 +15,17 @@ const ZIELE = [
   { value: "verkaufen", label: "Mit NoviDom verkaufen" },
   { value: "kaufen", label: "Ein Zuhause finden" },
   { value: "finanzieren", label: "Finanzierung prüfen" },
-  { value: "versichern", label: "Versicherungen vergleichen" },
+  { value: "versichern", label: "Versicherung prüfen" },
   { value: "umbauen", label: "Umbau planen" },
   { value: "eigentum", label: "Mein Eigentum im Blick" },
 ] as const;
+
+/** Nur Ziele auf dieser Website zulassen (kein Weiterleiten auf fremde Seiten). */
+function safeRedirect(redirect: string | null, fokus: string | null) {
+  const target = redirect && redirect.startsWith("/") && !redirect.startsWith("//") && !redirect.startsWith("/\\") ? redirect : "/dashboard";
+  if (fokus && target === "/dashboard") return `/dashboard?fokus=${encodeURIComponent(fokus)}`;
+  return target;
+}
 
 export function LoginForm() {
   const router = useRouter();
@@ -94,13 +101,17 @@ export function LoginForm() {
         setError(authErrorText(signInError));
         return;
       }
-      router.push(searchParams.get("redirect") || "/dashboard");
+      router.push(safeRedirect(searchParams.get("redirect"), searchParams.get("fokus")));
       router.refresh();
     } else {
       const { error: signUpError } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { full_name: fullName, first_name: firstName.trim(), last_name: lastName.trim(), anliegen: ziel || undefined } },
+        options: {
+          // Der Bestätigungslink führt auf dieselbe Seite wie «Passwort vergessen»
+          emailRedirectTo: `${window.location.origin}/reset-password`,
+          data: { full_name: fullName, first_name: firstName.trim(), last_name: lastName.trim(), anliegen: ziel || undefined },
+        },
       });
       setLoading(false);
       if (signUpError) {
@@ -152,7 +163,7 @@ export function LoginForm() {
                 </button>
               ))}
             </div>
-            <p className="mt-1.5 text-xs text-ivory-dim">Das sehen Sie im Portal zuerst. Alles andere bleibt einen Klick entfernt.</p>
+            <p className="mt-1.5 text-xs text-ivory-dim">So wissen wir, wobei wir Ihnen helfen können. Im Portal finden Sie trotzdem alles.</p>
           </fieldset>
         )}
         {mode === "signup" && (
@@ -198,6 +209,7 @@ export function LoginForm() {
             id="email"
             required
             type="email"
+            autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="ihre.email@beispiel.ch"
@@ -219,11 +231,11 @@ export function LoginForm() {
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
             className="rounded-xl border border-line bg-ink-2 px-4 py-3 text-ivory placeholder:text-ivory-dim/40 focus:border-amber focus:outline-none"
-            autoComplete="current-password"
+            autoComplete={mode === "signup" ? "new-password" : "current-password"}
           />
         </div>
 
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-[#c0392b]">{error}</p>}
 
         <button
           type="submit"

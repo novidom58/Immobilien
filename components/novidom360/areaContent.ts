@@ -42,13 +42,13 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
     headline: "Ihre Immobilie verkaufen.",
     accent: "Mit Bankwissen, persönlich begleitet.",
     intro:
-      "Von der bankanerkannten Bewertung über die Vermarktung bis zum Notartermin: ein persönlicher Ansprechpartner, ein klarer Ablauf und eine faire Provision ab 0.95%.",
+      "Von der bankanerkannten Bewertung über die Vermarktung bis zum Notartermin: ein persönlicher Ansprechpartner, ein klarer Ablauf und eine faire Provision ab 0.95 %.",
     image: "/images/novidom-holzhaus.webp",
     benefits: [
       { title: "Bankanerkannte Bewertung", text: "Marktwert nach IAZI- und WUP-Modell, abgeglichen mit aktuellen Transaktionspreisen in Ihrer Region." },
       { title: "Vermarktung, die auffällt", text: "Profi-Fotos, 360°-Rundgang, Grundrisse, eigene Objektseite und die passenden Portale." },
       { title: "Geprüfte Käufer", text: "Interessenten werden vor der Besichtigung auf ihre Finanzierbarkeit geprüft. Kein Zeitverlust." },
-      { title: "Fair bezahlt", text: "Provision ab 0.95%, nur im Erfolgsfall. Kein Verkauf, keine Kosten." },
+      { title: "Fair bezahlt", text: "Provision ab 0.95 %, nur im Erfolgsfall. Kein Verkauf, keine Kosten." },
     ],
     faq: [
       { q: "Wie lange dauert ein Verkauf?", a: "Je nach Objekt und Lage meist zwei bis sechs Monate. Mit einer realistischen Bewertung und guter Vermarktung oft schneller." },
@@ -67,7 +67,7 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
     benefits: [],
     faq: [
       { q: "Was kostet mich das Kundenkonto?", a: "Nichts. Das Konto ist kostenlos und jederzeit löschbar." },
-      { q: "Muss ich meine Finanzierung über euch machen?", a: "Nein. Wir prüfen auf Wunsch Ihre Kaufkraft. Wo Sie finanzieren, entscheiden Sie." },
+      { q: "Muss ich auch über NoviDom finanzieren?", a: "Nein. Wir prüfen auf Wunsch Ihre Kaufkraft. Wo Sie finanzieren, entscheiden Sie." },
     ],
     cta: "Suchprofil anlegen",
     closing: { title: "Sagen Sie uns, was Sie suchen.", text: "Wir melden uns, sobald ein passendes Objekt kommt, oft bevor es auf den Portalen erscheint." },
@@ -86,12 +86,12 @@ export const AREA_CONTENT: Record<AreaId, AreaContent> = {
       { title: "Finanzierung für den Umbau", text: "Renovation oder energetische Sanierung? Wir klären, wie sich der Umbau finanzieren lässt." },
     ],
     faq: [
-      { q: "Wie viel Eigenkapital brauche ich?", a: "In der Regel mindestens 20% des Kaufpreises. Davon müssen mindestens 10% aus «harten» Eigenmitteln stammen, also nicht aus der Pensionskasse." },
-      { q: "Wie wird die Tragbarkeit berechnet?", a: "Banken rechnen mit einem kalkulatorischen Zins von rund 5% plus Nebenkosten und Amortisation. Diese Kosten sollten höchstens etwa einen Drittel des Bruttoeinkommens ausmachen." },
+      { q: "Wie viel Eigenkapital brauche ich?", a: "In der Regel mindestens 20 % des Kaufpreises. Davon müssen mindestens 10 % aus «harten» Eigenmitteln stammen, also nicht aus der Pensionskasse." },
+      { q: "Wie wird die Tragbarkeit berechnet?", a: "Banken rechnen mit einem kalkulatorischen Zins von rund 5 % plus Nebenkosten und Amortisation. Diese Kosten sollten höchstens etwa einen Drittel des Bruttoeinkommens ausmachen." },
       { q: "Welche Unterlagen braucht es?", a: "Lohnausweis, Steuererklärung, Betreibungsauszug, Pensionskassenausweis, Nachweis der Eigenmittel und die Objektunterlagen. Wir sagen Ihnen genau, was fehlt." },
-      { q: "Was bedeutet die Finanzierungsbestätigung innert 24h?", a: "Nach dem Erstgespräch und mit den nötigen Unterlagen erhalten Sie innert eines Werktages eine verbindliche Finanzierungsbestätigung. So können Sie sofort ein Angebot machen." },
+      { q: "Was bedeutet die Finanzierungsbestätigung innert 24 Stunden?", a: "Nach dem Erstgespräch und mit den nötigen Unterlagen erhalten Sie innert eines Werktages eine verbindliche Finanzierungsbestätigung. So können Sie sofort ein Angebot machen." },
       { q: "Was kostet die Beratung?", a: "Die Beratung ist für Sie kostenlos. HypoCasa wird von Banken und Versicherungen entschädigt, wenn erfolgreich vermittelt wird. Kein Abschluss, keine Kosten." },
-      { q: "Was ist der SARON Alarm?", a: "Ein kostenloser Service für Kundinnen und Kunden: Wir beobachten den SARON und melden uns, wenn ein Wechsel, zum Beispiel zur Festhypothek, sinnvoll ist." },
+      { q: "Was ist der SARON-Alarm?", a: "Ein kostenloser Service von HypoCasa: Sie legen eine Zinsgrenze fest, zum Beispiel für eine Festhypothek über 10 Jahre. Wird sie erreicht, erhalten Sie eine Meldung per E-Mail und aufs Handy." },
       { q: "Helfen Sie auch bei Pensionskasse und 3. Säule?", a: "Ja. PK-Vorbezug oder Verpfändung, 3a-Optimierung und die steuerliche Planung koordinieren wir von Anfang an mit." },
     ],
     cta: "Kostenlose Beratung anfragen",

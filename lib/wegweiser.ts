@@ -81,10 +81,11 @@ export const NEUIGKEITEN: { datum: string; text: string; href?: string }[] = [
 
 /** Kurzer Wegweiser im Kundenportal. */
 export const PORTAL_WEGWEISER: { frage: string; antwort: string }[] = [
-  { frage: "Wo sehe ich passende Objekte?", antwort: "Unter «Passende Objekte». Mit dem Suchprofil sehen Sie neue Objekte zuerst, oft vor den Portalen." },
-  { frage: "Wie richte ich eine Wohnung ein?", antwort: "Im «Grundriss-Planer»: Favorit mit Grundriss wählen und Möbel massstabsgetreu platzieren." },
-  { frage: "Kann ich mir das leisten?", antwort: "Unter «Finanzierung»: Kaufkraft prüfen und Unterlagen für die Bank hochladen. HypoCasa prüft verbindlich." },
-  { frage: "Wie läuft mein Verkauf?", antwort: "Im Verkaufs-Cockpit oben: Schritte, Anfragen, Besichtigungen und Dokumente." },
-  { frage: "Was ist meine Immobilie wert?", antwort: "Unter «Mein Eigentum» mit dem Wertmonitor. Wir melden uns, wenn sich etwas lohnt." },
-  { frage: "Ein Bereich fehlt oben?", antwort: "Unten bei «Weitere Bereiche» aufklappen, oder in der Übersicht mit + anheften." },
+  { frage: "Was muss ich gerade erledigen?", antwort: "In der «Übersicht» ganz oben, zum Beispiel ein Angebot beantworten oder das Mandat unterschreiben. Die rote Zahl zeigt, wie viel offen ist." },
+  { frage: "Wie läuft mein Verkauf?", antwort: "Unter «Immobilie»: Angebote, Besichtigungen, Aufrufe, Feedback, Dokumente und die Schritte bis zur Übergabe." },
+  { frage: "Was ist meine Immobilie wert?", antwort: "Unter «Immobilie» mit dem Wertmonitor. Jedes Quartal kommt der neue Richtwert per Mail." },
+  { frage: "Wo sehe ich passende Objekte?", antwort: "Unter «Kaufen». Mit dem Suchprofil sehen Sie neue Objekte zuerst, oft vor den Portalen." },
+  { frage: "Kann ich mir das leisten?", antwort: "Unter «Kaufen» bei «Kaufkraft». Verbindlich prüft unser Partner HypoCasa, nur wenn Sie das möchten." },
+  { frage: "Wie richte ich eine Wohnung ein?", antwort: "Unter «Planer»: Objekt mit Grundriss wählen und Möbel massstabsgetreu platzieren." },
+  { frage: "Wo lade ich Unterlagen hoch?", antwort: "Unter «Mehr» bei «Dokumente». Ihr NoviDom-Team sieht sie sofort." },
 ];

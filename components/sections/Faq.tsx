@@ -8,7 +8,7 @@ import { Reveal } from "@/lib/reveal";
 const faqs = [
   {
     q: "Was kostet mich der Verkauf mit NoviDom?",
-    a: "Eine Provision ab 0.95% des Verkaufspreises, erfolgsbasiert. Kommt kein Verkauf zustande, entstehen Ihnen keine Kosten.",
+    a: "Eine Provision ab 0.95 % des Verkaufspreises, nur im Erfolgsfall. Kommt kein Verkauf zustande, entstehen Ihnen keine Kosten.",
   },
   {
     q: "Was ist in der Provision enthalten?",
@@ -24,15 +24,15 @@ const faqs = [
   },
   {
     q: "Muss ich die Besichtigungen selbst durchführen?",
-    a: "Nein. Sie geben uns nur die Zeitfenster vor, in denen Sie ausser Haus sind. Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigung komplett für Sie durch. Ihr Rundum-sorglos-Paket, bei minimaler Provision.",
+    a: "Nein. Interessenten schlagen online Wunschtermine vor, wir stimmen sie mit Ihnen ab und führen die Besichtigung für Sie durch. Den Termin bestätigen Sie mit einem Klick im Kundenportal.",
   },
   {
     q: "In welchen Gebieten ist NoviDom aktiv?",
-    a: "Mit Büros in Basel und Zug sind wir in der Nordwestschweiz (Basel-Stadt, Baselland, Fricktal), im Kanton Aargau, Solothurn, Zürich, Zug sowie rund um den Vierwaldstättersee (Luzern) aktiv.",
+    a: "Mit Büros in Basel und Zug sind wir in der Nordwestschweiz (Basel-Stadt, Baselland, Fricktal), in den Kantonen Aargau, Solothurn, Zürich und Zug sowie rund um den Vierwaldstättersee (Luzern) aktiv.",
   },
   {
     q: "Wer begleitet meinen Verkauf persönlich?",
-    a: "Unser Team von NoviDom Immobilien AG, mit über 20 Jahren Erfahrung in Immobilien, Hypotheken und Bankwesen. Persönlich und bis zum Notartermin erreichbar.",
+    a: "Unser Team der NoviDom Immobilien AG mit über 20 Jahren Erfahrung in Immobilien, Hypotheken und Bankwesen. Persönlich und bis zum Notartermin erreichbar.",
   },
 ];
 

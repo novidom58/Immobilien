@@ -168,8 +168,8 @@ export function MandatSign({ id, punkte, status, pdfUrl, signedAt, signedName, d
           </div>
           <label className="flex items-start gap-2.5 text-[13px] leading-relaxed text-ivory-dim">
             <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-amber" />
-            Ich habe das Verkaufsmandat gelesen und beauftrage die NoviDom Immobilien AG zu diesen Bedingungen mit dem Verkauf meiner Immobilie. Meine
-            Unterschrift hier gilt als Unterschrift.
+            Ich habe das Verkaufsmandat gelesen und beauftrage die NoviDom Immobilien AG zu diesen Bedingungen mit dem Verkauf meiner Immobilie. Die
+            Unterschrift in diesem Feld ist verbindlich.
           </label>
           <button
             type="button"

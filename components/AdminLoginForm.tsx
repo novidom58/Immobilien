@@ -60,7 +60,9 @@ export function AdminLoginForm() {
     }
 
     setLoading(false);
-    router.push(searchParams.get("redirect") || "/admin");
+    const wanted = searchParams.get("redirect") ?? "";
+    // Nur Admin-Seiten dieser Website zulassen
+    router.push(wanted.startsWith("/admin") ? wanted : "/admin");
     router.refresh();
   }
 

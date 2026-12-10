@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NoviDom Immobilien & Beratung",
     short_name: "NoviDom",
-    description: "Suchprofil, Finanzierung, Versicherung und Ihr Verkauf an einem Ort.",
+    description: "Ihr Verkauf, Ihr Suchprofil, Angebote und Dokumente an einem Ort.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

@@ -91,7 +91,7 @@ export function ProceedsCalculator() {
 
               <div className="mt-6 flex flex-col gap-2 border-t border-line pt-6 text-sm">
                 <div className="flex items-baseline justify-between text-ivory-dim">
-                  <span>NoviDom Kommission (ab 0.95%)</span>
+                  <span>NoviDom-Provision (ab 0.95 %)</span>
                   <span className="font-mono text-ivory">− {formatChf(commission)}</span>
                 </div>
                 <div className="flex items-baseline justify-between text-ivory-dim">

@@ -35,7 +35,7 @@ export function RatgeberTeaser() {
           name: form.get("name"),
           email: form.get("email"),
           phone: form.get("phone"),
-          message: "Ratgeber „1×1 des Immobilienverkaufs in der Schweiz“ angefragt.",
+          message: "Ratgeber «1×1 des Immobilienverkaufs in der Schweiz» angefragt.",
         }),
       });
       setStatus(res.ok ? "done" : "error");
@@ -69,7 +69,7 @@ export function RatgeberTeaser() {
 
           <Reveal delay={0.1}>
             <span className="font-mono text-xs uppercase tracking-[0.25em] text-amber-soft">
-              Gratis Download
+              Gratis-Download
             </span>
             <h2 className="mt-4 text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
               Das 1×1 des

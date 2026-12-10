@@ -75,20 +75,20 @@ export function checkFinance(input: FinanceInput): FinanceResult {
   const hardRatio = input.savings / input.price;
 
   if (equityRatio < 0.2) {
-    tips.push(`Es fehlen rund ${chf(input.price * 0.2 - equity)} Eigenmittel für die nötigen 20%. Möglich sind z.B. ein Erbvorbezug, eine Schenkung oder Säule-3a-Guthaben.`);
+    tips.push(`Es fehlen rund ${chf(input.price * 0.2 - equity)} Eigenmittel für die nötigen 20 %. Möglich sind z.B. ein Erbvorbezug, eine Schenkung oder Säule-3a-Guthaben.`);
   }
   if (hardRatio < 0.1) {
-    tips.push(`Mindestens 10% (${chf(input.price * 0.1)}) müssen aus Erspartem, Wertschriften oder der Säule 3a stammen, nicht aus der Pensionskasse.`);
+    tips.push(`Mindestens 10 % (${chf(input.price * 0.1)}) müssen aus Erspartem, Wertschriften oder der Säule 3a stammen, nicht aus der Pensionskasse.`);
   }
   if (burden !== null && burden > MAX_BURDEN) {
     const neededIncome = (c.interest + c.running + c.amortisation) / MAX_BURDEN;
-    tips.push(`Die Banken rechnen mit ${Math.round(burden * 100)}% Ihres Einkommens, erlaubt sind etwa 33%. Mit rund ${chf(Math.ceil(neededIncome / 1000) * 1000)} Haushaltseinkommen oder mehr Eigenmitteln geht es auf.`);
+    tips.push(`Die Banken rechnen mit ${Math.round(burden * 100)} % Ihres Einkommens, erlaubt sind etwa 33 %. Mit rund ${chf(Math.ceil(neededIncome / 1000) * 1000)} Haushaltseinkommen oder mehr Eigenmitteln geht es auf.`);
   }
   if (input.pension > 0) {
     tips.push("Ein PK-Vorbezug senkt später die Rente. Eine Verpfändung statt eines Bezugs kann eine Alternative sein. Wir rechnen beides durch.");
   }
   if (equityRatio >= 0.2 && burden !== null && burden <= MAX_BURDEN && c.amortisation > 0) {
-    tips.push("Die indirekte Amortisation über die Säule 3a spart oft Steuern. Lohnt sich ein Vergleich.");
+    tips.push("Die indirekte Amortisation über die Säule 3a spart oft Steuern. Ein Vergleich lohnt sich.");
   }
   if (max > input.price * 1.1) {
     tips.push(`Ihr Spielraum reicht bis etwa ${chf(max)}. Gut für Verhandlungen oder einen späteren Umbau.`);

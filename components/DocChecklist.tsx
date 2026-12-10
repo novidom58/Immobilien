@@ -29,7 +29,7 @@ export const POLICEN: ChecklistItem[] = [
 /** Unterlagen für den Verkauf. Bei Stockwerkeigentum kommen die STWEG-Punkte dazu. */
 export function verkaufUnterlagen(stockwerk: boolean): ChecklistItem[] {
   return [
-    { key: "Grundbuchauszug", label: "Grundbuchauszug", hint: "nicht älter als 6 Monate, wir können ihn auch bestellen" },
+    { key: "Grundbuchauszug", label: "Grundbuchauszug", hint: "nicht älter als 3 Monate, wir können ihn auch bestellen" },
     { key: "Pläne", label: "Grundrisse und Pläne", hint: "Grundrisse, Schnitte, Situationsplan" },
     { key: "Gebäudeversicherung", label: "Police der Gebäudeversicherung", hint: "mit Versicherungswert" },
     { key: "Nebenkosten", label: "Nebenkosten", hint: "Abrechnungen der letzten 1 bis 2 Jahre" },

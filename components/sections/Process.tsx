@@ -11,7 +11,7 @@ const steps = [
     n: "01",
     icon: Users,
     title: "Kennenlernen",
-    text: "Wir kommen bei Ihnen vorbei, besprechen die realistische Marktwerteinschätzung. Danach folgen Fotos und Grundrisse mit Giraffe360 (automatisiertes Rundum-Kamerasystem), professionelle Bildbearbeitung und eine eigene Webseite für Ihr Objekt, startklar in 5–7 Tagen.",
+    text: "Wir kommen bei Ihnen vorbei und besprechen eine realistische Einschätzung des Marktwerts. Danach folgen Fotos und Grundrisse mit Giraffe360 (automatisiertes Rundum-Kamerasystem), professionelle Bildbearbeitung und eine eigene Webseite für Ihr Objekt, startklar in 5–7 Tagen.",
   },
   {
     n: "02",
@@ -23,7 +23,7 @@ const steps = [
     n: "03",
     icon: Handshake,
     title: "Besichtigung & Verkauf",
-    text: "Sie nennen uns nur die Zeitfenster, in denen Sie ausser Haus sind. Interessenten buchen ihren Termin direkt online, und wir führen die Besichtigungen komplett für Sie durch, inklusive Käuferprüfung und Hypotheken-Vorbereitung.",
+    text: "Interessenten schlagen online Wunschtermine vor, wir stimmen sie mit Ihnen ab und führen die Besichtigungen für Sie durch, inklusive Käuferprüfung und Vorbereitung der Hypothek.",
   },
   {
     n: "04",

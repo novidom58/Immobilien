@@ -350,7 +350,7 @@ export function FloorPlanner({
         {!listing.isDemo && (
           <Link href={`/immobilien/${listing.id}#anfragen`} className="rounded-2xl border border-line bg-white p-4 text-sm hover:border-amber">
             <b className="block text-ivory">Besichtigung anfragen</b>
-            <span className="text-ivory-dim">Jetzt in echt anschauen.</span>
+            <span className="text-ivory-dim">Jetzt vor Ort anschauen.</span>
           </Link>
         )}
       </div>

@@ -56,7 +56,7 @@ export function BuyoutCalculator() {
       <div className="grid content-start gap-5">
         <Slider label="Wert des Hauses" value={value} display={chf(value)} min={300_000} max={4_000_000} step={25_000} onChange={setValue} />
         <Slider label="Bestehende Hypothek" value={safeMortgage} display={chf(safeMortgage)} min={0} max={value} step={10_000} onChange={setMortgage} />
-        <Slider label="Anteil des Partners am Nettowert" value={share} display={`${share}%`} min={0} max={100} step={5} onChange={setShare} />
+        <Slider label="Anteil des Partners am Nettowert" value={share} display={`${share} %`} min={0} max={100} step={5} onChange={setShare} />
         <Slider label="Ihr Einkommen pro Jahr (brutto)" value={income} display={chf(income)} min={40_000} max={500_000} step={5_000} onChange={setIncome} />
         <Slider label="Eigene Mittel für den Auskauf" value={ownFunds} display={chf(ownFunds)} min={0} max={1_000_000} step={10_000} onChange={setOwnFunds} />
         <p className="text-xs leading-relaxed text-ivory-dim">
@@ -94,7 +94,7 @@ export function BuyoutCalculator() {
           </div>
         </dl>
         <p className="mt-4 text-xs leading-relaxed text-ivory-dim">
-          Für die Übernahme braucht es nach Bankregeln ein Einkommen von etwa {chf(r.neededIncome)} pro Jahr. Echte Kosten mit 1.5% Zins, 1%
+          Für die Übernahme braucht es nach Bankregeln ein Einkommen von etwa {chf(r.neededIncome)} pro Jahr. Echte Kosten mit 1.5 % Zins, 1 %
           Unterhalt und Amortisation. Richtwerte, keine Zusage.
         </p>
       </div>

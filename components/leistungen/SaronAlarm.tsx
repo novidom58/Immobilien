@@ -64,7 +64,7 @@ function Phone() {
 
           {/* Sperrbildschirm */}
           <div className="absolute inset-x-0 top-14 text-center text-white">
-            <div className="text-sm font-medium opacity-80">Montag, 8. Dezember</div>
+            <div className="text-sm font-medium opacity-80">Dienstag, 8. Dezember</div>
             <div className="mt-1 font-display text-6xl font-semibold tracking-tight">9:41</div>
           </div>
 

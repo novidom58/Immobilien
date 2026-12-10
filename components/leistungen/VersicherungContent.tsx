@@ -35,7 +35,7 @@ const COVERAGE = [
   {
     name: "Bauherrenhaftpflicht & Bauwesen",
     covers: "Schäden an Dritten und am Bauwerk während der Bauzeit.",
-    note: "Ab grösseren Umbauten sinnvoll, oft schon vor Baubeginn verlangt.",
+    note: "Bei grösseren Umbauten sinnvoll, oft schon vor Baubeginn verlangt.",
   },
   {
     name: "Risiko-Lebensversicherung",

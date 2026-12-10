@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BellRing, Calculator, FileCheck2, LineChart, Ruler, ShieldCheck } from "lucide-react";
+import { BellRing, Calculator, FileCheck2, Handshake, LineChart, Ruler } from "lucide-react";
 import { LoginForm } from "@/components/LoginForm";
 import { Logo } from "@/components/ui/Logo";
 
@@ -14,11 +14,11 @@ export const metadata: Metadata = {
 
 const FEATURES = [
   { icon: BellRing, title: "Käufer-Alarm", text: "Neue Objekte zu Ihrem Suchprofil, oft vor allen anderen." },
-  { icon: Calculator, title: "Finanzierung", text: "Tragbarkeit sofort prüfen, Unterlagen sicher hochladen." },
-  { icon: LineChart, title: "Verkauf live", text: "Anfragen, Besichtigungen und Feedback zu Ihrem Objekt." },
-  { icon: ShieldCheck, title: "Versicherungen", text: "Alle Policen an einem Ort, mit Kündigungsfristen." },
+  { icon: Calculator, title: "Kaufkraft", text: "Was liegt drin? Tragbarkeit nach den Regeln der Banken prüfen." },
+  { icon: LineChart, title: "Verkauf live", text: "Aufrufe, Anfragen, Besichtigungen und Feedback zu Ihrem Objekt." },
+  { icon: Handshake, title: "Angebote & Mandat", text: "Kaufangebote beantworten, das Mandat online unterschreiben." },
   { icon: Ruler, title: "Grundriss-Planer", text: "Möbel massstabsgetreu im echten Grundriss platzieren." },
-  { icon: FileCheck2, title: "Dokumente", text: "Verträge und Unterlagen jederzeit griffbereit." },
+  { icon: FileCheck2, title: "Dokumente", text: "Unterlagen hochladen, Verträge jederzeit griffbereit." },
 ];
 
 /**
@@ -51,7 +51,7 @@ export default function LoginPage() {
               Ihr Zuhause. <em className="text-amber-soft">Alles an einem Ort.</em>
             </h1>
             <p className="mt-4 hidden max-w-md text-white/80 sm:block lg:text-lg">
-              Kaufen, verkaufen, finanzieren und absichern: Sie sehen jederzeit, wo Sie stehen. Kostenlos und unverbindlich.
+              Verkaufen, kaufen, finanzieren, versichern und umbauen: Sie sehen jederzeit, wo Sie stehen. Kostenlos und unverbindlich.
             </p>
 
             <ul className="mt-8 hidden max-w-2xl gap-3 sm:grid sm:grid-cols-2">

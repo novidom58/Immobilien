@@ -59,13 +59,13 @@ const CASES = [
     steps: [
       "Angebot der Hausbank, aber kein Marktüberblick.",
       "Vergleich von 12 Anbietern, Verhandlung, 3a-Optimierung für indirekte Amortisation.",
-      "0.42% tieferer Zins plus Steuerersparnis von CHF 2'400 pro Jahr.",
+      "0.42 % tieferer Zins plus Steuerersparnis von CHF 2'400 pro Jahr.",
     ],
   },
   {
     name: "Herr S.",
-    meta: "Selbstständig · Aarau",
-    big: "48h",
+    meta: "Selbständig · Aarau",
+    big: "48 h",
     bigLabel: "bis zur Finanzierungsbestätigung",
     steps: [
       "Zwei Banken lehnten ab, das Traumobjekt drohte verloren zu gehen.",
@@ -107,7 +107,7 @@ export function FinanzierenContent() {
               Wie viel Eigenheim <em>ist möglich?</em>
             </h2>
             <p className="mt-5 max-w-xl text-lg leading-relaxed text-ivory-dim">
-              Statt einem anonymen Online-Rechner eine echte, individuelle Tragbarkeitsprüfung, abgestimmt auf Ihre Situation. Genauer, ehrlicher und mit
+              Statt eines anonymen Online-Rechners eine echte, individuelle Tragbarkeitsprüfung, abgestimmt auf Ihre Situation. Genauer, ehrlicher und mit
               allem, was ein Schieberegler nicht kennt.
             </p>
             <ul className="mt-8 grid gap-4 sm:grid-cols-2">

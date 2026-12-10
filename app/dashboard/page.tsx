@@ -628,7 +628,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         <DotRow title="Kostenlose Bewertung" sub="Persönlich, mit bankanerkanntem Marktwert" dot="none" href="/leistungen/verkaufen#kontakt" />
         <DotRow title="Beispiel-Exposé" sub="So präsentieren wir Ihr Objekt" dot="none" href="/expose-beispiel" />
       </div>
-      <p className="mt-2 text-[12px] text-ivory-dim">Sobald Ihr Objekt bei uns gelistet ist, sehen Sie hier Aufrufe, Anfragen und Dokumente.</p>
+      <p className="mt-2 text-[12px] text-ivory-dim">Sobald Ihr Objekt bei uns online ist, sehen Sie hier Aufrufe, Anfragen und Dokumente.</p>
     </section>
   );
 

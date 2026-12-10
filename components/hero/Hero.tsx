@@ -44,7 +44,7 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
           transition={{ duration: 0.8, delay: 0.7 }}
           className="mx-auto mt-7 max-w-2xl text-balance text-lg leading-relaxed text-ivory-dim lg:text-xl"
         >
-          Verkaufen und umbauen, finanzieren und absichern. Persönlich begleitet, aus einer Hand, zu fairen Kosten.
+          Verkaufen und kaufen, finanzieren, absichern und umbauen. Persönlich begleitet, aus einer Hand, zu fairen Kosten.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.9 }}>

@@ -40,8 +40,22 @@ const SECTION_TAB: Record<string, PortalTabId> = {
   profil: "mehr",
 };
 
+// Alte Sprungmarken, deren Abschnitt heute anders heisst
+const SECTION_ALIAS: Record<string, string> = { finanzierung: "kaufkraft", versicherung: "t-mehr", policen: "t-mehr", umbau: "t-mehr" };
+
+// ?fokus=… aus Formularen und Login: passender Bereich im Portal
+const FOKUS: Record<string, string> = {
+  verkaufen: "eigentum",
+  eigentum: "eigentum",
+  kaufen: "suchprofil",
+  finanzieren: "kaufkraft",
+  versichern: "t-mehr",
+  umbauen: "t-planer",
+};
+
 function tabFromHash(hash: string, ids: PortalTabId[]): { tab: PortalTabId; section?: string } | null {
-  const h = hash.replace(/^#/, "");
+  const raw = hash.replace(/^#/, "");
+  const h = SECTION_ALIAS[raw] ?? raw;
   if (!h) return null;
   if (h.startsWith("t-")) {
     const id = h.slice(2) as PortalTabId;
@@ -73,7 +87,8 @@ export function PortalShell({
 
   const applyHash = useCallback(() => {
     if (standaloneActive) return;
-    const found = tabFromHash(window.location.hash, ids);
+    const fokus = new URLSearchParams(window.location.search).get("fokus") ?? "";
+    const found = tabFromHash(window.location.hash || (FOKUS[fokus] ? `#${FOKUS[fokus]}` : ""), ids);
     if (!found) return;
     setActive(found.tab);
     if (found.section) {

@@ -67,7 +67,7 @@ export function ForgotPassword({ initialEmail = "" }: { initialEmail?: string })
         placeholder="ihre.email@beispiel.ch"
         className="rounded-xl border border-line bg-ink px-4 py-2.5 text-sm text-ivory placeholder:text-ivory-dim/40 focus:border-amber focus:outline-none"
       />
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-[#c0392b]">{error}</p>}
       <div className="mt-1 flex gap-3">
         <button
           type="submit"

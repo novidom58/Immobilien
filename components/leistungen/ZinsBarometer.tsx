@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BellRing, Video } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
@@ -17,8 +17,6 @@ const CAL = process.env.NEXT_PUBLIC_CAL_LINK_VIDEO || process.env.NEXT_PUBLIC_CA
  */
 export function ZinsBarometer() {
   const [rates, setRates] = useState<Rate[]>([]);
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
 
   useEffect(() => {
     const supabase = createClient();
@@ -35,30 +33,10 @@ export function ZinsBarometer() {
       );
   }, []);
 
-  async function subscribe(e: FormEvent) {
-    e.preventDefault();
-    setState("sending");
-    const res = await fetch("/api/leads", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        type: "contact",
-        name: email.split("@")[0],
-        email,
-        source: "saron-alarm",
-        anliegen: "finanzieren",
-        wantsFinancing: true,
-        hypocasaConsent: true,
-        message: "Bereich: Finanzieren\nMöchte den SARON-Alarm erhalten (Meldung bei deutlicher Zinsänderung).",
-      }),
-    }).catch(() => null);
-    setState(res?.ok ? "done" : "error");
-  }
-
   const stand = rates.length ? new Date(rates.map((r) => r.updated_at).sort().at(-1) as string).toLocaleDateString("de-CH") : null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-16 lg:px-10">
+    <section id="zinsen" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-6 lg:px-10">
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1.6fr_1fr]">
         <div className="rounded-[28px] border border-line bg-white p-6 lg:p-8">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -89,32 +67,18 @@ export function ZinsBarometer() {
         </div>
 
         <div className="grid grid-cols-1 gap-4">
-          <form onSubmit={subscribe} className="rounded-[28px] bg-night p-6 text-ink">
-            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amber-soft">
-              <BellRing className="h-4 w-4" strokeWidth={1.75} />
-              SARON-Alarm
-            </div>
-            <p className="mt-2 text-sm text-ink/80">Wir melden uns, wenn sich ein Wechsel lohnt, zum Beispiel von SARON in eine Festhypothek.</p>
-            {state === "done" ? (
-              <p className="mt-4 text-sm font-semibold text-ink">Danke, der Alarm ist aktiv.</p>
-            ) : (
-              <div className="mt-4 flex gap-2">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Ihre E-Mail"
-                  className="min-w-0 flex-1 rounded-full border border-white/20 bg-white/10 px-4 py-3 text-sm text-ink placeholder:text-ink/50 focus:outline-none"
-                />
-                <button type="submit" disabled={state === "sending"} className="shrink-0 rounded-full bg-amber px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">
-                  Aktivieren
-                </button>
-              </div>
-            )}
-            {state !== "done" && <p className="mt-3 text-xs text-ink/60">Den SARON-Alarm betreut unser Partner HypoCasa. Mit der Anmeldung geht Ihre E-Mail an HypoCasa.</p>}
-            {state === "error" && <p className="mt-2 text-xs text-red-300">Hat nicht geklappt. Bitte später nochmals versuchen.</p>}
-          </form>
+          <a
+            href="#saron"
+            className="flex items-center gap-4 rounded-[28px] bg-night p-6 text-ink hover:opacity-95"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amber text-white">
+              <BellRing className="h-5 w-5" strokeWidth={1.75} />
+            </span>
+            <span>
+              <span className="block font-display text-xl">SARON-Alarm</span>
+              <span className="text-sm text-ink/75">Zinsgrenze festlegen, Meldung aufs Handy, wenn sie erreicht ist.</span>
+            </span>
+          </a>
           <a
             href={CAL ? `https://cal.com/${CAL}` : "#kontakt"}
             target={CAL ? "_blank" : undefined}

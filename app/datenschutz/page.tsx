@@ -20,6 +20,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Welche Daten wir bearbeiten",
     body: [
       "Angaben, die Sie uns aktiv mitteilen, zum Beispiel Name, Kontaktdaten, Angaben zu Ihrer Immobilie, Ihrem Suchprofil oder Ihrem Finanzierungsvorhaben. Dazu kommen Daten aus Ihrem Kundenkonto, falls Sie das Kundenportal nutzen.",
+      "Unterschreiben Sie ein Verkaufsmandat im Kundenportal, speichern wir als Nachweis Ihren Namen, die Unterschrift, den Zeitpunkt und die IP-Adresse.",
       "Beim Besuch der Website fallen technische Daten an, zum Beispiel IP-Adresse, Browsertyp und Zugriffszeit.",
     ],
   },
@@ -28,12 +29,13 @@ const SECTIONS: { title: string; body: string[] }[] = [
     body: [
       "Bearbeitung Ihrer Anfrage, Bewertung und Vermarktung Ihrer Immobilie, Vermittlung von Kaufinteressenten, Finanzierungen, Umbau- und Versicherungsleistungen sowie die Kommunikation mit Ihnen.",
       "Eine Weitergabe an Dritte, zum Beispiel an Banken, Versicherungen, Pensionskassen oder Fachpartner, erfolgt nur mit Ihrer Zustimmung oder soweit sie für die gewünschte Leistung nötig ist. Beim Käufer-Radar geben wir nur eine Anzahl passender Suchprofile bekannt, keine Personendaten.",
+      "Finanzierungs- und Versicherungsanfragen leiten wir nur an unseren Partner HypoCasa weiter, wenn Sie dies im Formular ausdrücklich mit einem Häkchen erlauben.",
     ],
   },
   {
     title: "Eingesetzte Dienstleister",
     body: [
-      "Hosting der Website: Vercel. Datenspeicherung und Kundenlogin: Supabase. Versand von E-Mails: Resend. Online-Terminbuchung: Cal.com (nur wenn Sie einen Termin buchen). Kartendarstellung: Esri/ArcGIS. Diese Anbieter bearbeiten Daten in unserem Auftrag und können Daten auch ausserhalb der Schweiz bearbeiten, zum Beispiel in der EU oder den USA. Wir achten auf angemessene vertragliche Garantien.",
+      "Hosting der Website: Vercel. Datenspeicherung und Kundenlogin: Supabase. Versand von E-Mails: Resend. Online-Terminbuchung: Cal.com (nur wenn Sie einen Termin buchen). Kartendarstellung: Esri/ArcGIS. Push-Mitteilungen (nur wenn Sie sie einschalten): über den Dienst Ihres Browsers, zum Beispiel Apple, Google oder Mozilla, ohne persönliche Angaben im Text. Diese Anbieter bearbeiten Daten in unserem Auftrag und können Daten auch ausserhalb der Schweiz bearbeiten, zum Beispiel in der EU oder den USA. Wir achten auf angemessene vertragliche Garantien.",
     ],
   },
   {

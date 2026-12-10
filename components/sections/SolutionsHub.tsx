@@ -49,7 +49,7 @@ export function SolutionsHub() {
 
         <Reveal className="mt-24 text-center">
           <h3 className="mx-auto max-w-3xl text-balance font-display text-2xl font-semibold leading-tight text-ivory lg:text-4xl">
-            Warum vier Ansprechpartner, wenn <span className="text-amber-soft">einer alles verbinden kann?</span>
+            Warum fünf Ansprechpartner, wenn <span className="text-amber-soft">einer alles verbinden kann?</span>
           </h3>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 font-mono text-xs text-ivory">
             <span>«Ich möchte meine Immobilie verkaufen»</span>

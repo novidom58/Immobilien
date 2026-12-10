@@ -10,6 +10,7 @@ import Link from "next/link";
 import { ImagePlus, Trash2, MapPin, Pencil, UserPlus, UserX, FileText, FileUp } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import {
+  notifyOwnerDocuments,
   updateListingStatus,
   updateListingOffer,
   updateListing,
@@ -25,6 +26,7 @@ import { VideoFolderControl } from "./VideoFolderControl";
 import { BuyerAlertButton } from "./BuyerAlertButton";
 import { OffMarketControl } from "./OffMarketControl";
 import { FeedbackShare } from "./FeedbackShare";
+import { AdminVerkaufPanel } from "./AdminVerkaufPanel";
 
 type AdminListing = {
   id: string;
@@ -228,6 +230,7 @@ export function ListingCard({
 
     setBusy(null);
     if (docFileRef.current) docFileRef.current.value = "";
+    notifyOwnerDocuments(listing.id).catch(() => undefined);
     router.refresh();
   }
 
@@ -435,6 +438,10 @@ export function ListingCard({
               ))}
             </div>
           </div>
+        )}
+
+        {listing.offer_type !== "miete" && (
+          <AdminVerkaufPanel listingId={listing.id} hasOwner={listing.hasOwner} abschluss={asDetails(listing.details).abschluss} />
         )}
 
         {editing && (

@@ -9,7 +9,7 @@ const ROWS: { topic: string; privat: string; novidom: string }[] = [
   { topic: "Besichtigungen", privat: "Abende und Wochenenden selber", novidom: "Machen wir, Feedback sehen Sie live im Portal" },
   { topic: "Verhandlung", privat: "Emotional, direkt mit dem Käufer", novidom: "Mit Distanz und Erfahrung, Sie entscheiden" },
   { topic: "Verträge & Notar", privat: "Selber organisieren, Haftungsrisiken", novidom: "Komplett koordiniert bis zur Schlüsselübergabe" },
-  { topic: "Kosten", privat: "Keine Provision, aber Inserate, Fotos, Zeit und das Risiko eines tieferen Preises", novidom: "Ab 0.95%, nur bei Erfolg" },
+  { topic: "Kosten", privat: "Keine Provision, aber Inserate, Fotos, Zeit und das Risiko eines tieferen Preises", novidom: "Ab 0.95 %, nur bei Erfolg" },
 ];
 
 const UNIQUE = [
@@ -28,7 +28,7 @@ export function SellVsPrivate() {
         Warum sich ein Profi <em>mehr als bezahlt macht.</em>
       </h2>
       <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ivory-dim">
-        Schon 1% besserer Verkaufspreis sind bei CHF 1.2 Mio. CHF 12&apos;000, mehr als unsere Provision von CHF 11&apos;400. Dazu sparen Sie Zeit,
+        Schon 1 % mehr Verkaufspreis sind bei CHF 1.2 Mio. CHF 12&apos;000, mehr als unsere Provision von CHF 11&apos;400. Dazu sparen Sie Zeit,
         Nerven und Haftungsrisiken.
       </p>
 

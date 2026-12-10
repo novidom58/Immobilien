@@ -3,7 +3,7 @@ import { Marquee } from "@/components/ui/Marquee";
 const items = [
   "IAZI-Bewertung",
   "Virtuelle 360°-Besichtigung",
-  "Ab 0.95% Provision",
+  "Ab 0.95 % Provision",
   "10+ Immobilienportale",
   "Käuferprüfung inklusive",
   "Kein Verkauf = keine Kosten",

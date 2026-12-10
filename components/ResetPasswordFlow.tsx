@@ -86,7 +86,9 @@ export function ResetPasswordFlow() {
         setStatus("invalid");
         return;
       }
-      setStatus((s) => (s === "password" ? s : recovery || !type ? "password" : "confirmed"));
+      // Ein ?code ohne type kommt sowohl vom Reset als auch von der Registrierung:
+      // beim Reset meldet Supabase dabei PASSWORD_RECOVERY (oben), sonst ist es die Bestätigung.
+      setStatus((s) => (s === "password" ? s : recovery || (!type && !code) ? "password" : "confirmed"));
     }
     run();
 
@@ -102,8 +104,8 @@ export function ResetPasswordFlow() {
 
   const links = (
     <div className="mt-4 flex justify-center gap-6">
-      <Link href="/login" className="font-mono text-xs uppercase tracking-wide text-amber underline underline-offset-4">
-        Zum Kundenlogin
+      <Link href="/dashboard" className="font-mono text-xs uppercase tracking-wide text-amber underline underline-offset-4">
+        Zum Kundenportal
       </Link>
       <Link href="/admin/login" className="font-mono text-xs uppercase tracking-wide text-amber underline underline-offset-4">
         Zum Admin-Login

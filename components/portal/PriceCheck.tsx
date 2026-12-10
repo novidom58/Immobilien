@@ -31,7 +31,7 @@ export function PriceCheck({
     pct > 12
       ? "Deutlich über dem regionalen Richtwert. Das kann bei besonderer Lage oder Ausstattung passen, verlängert aber oft die Verkaufszeit."
       : pct < -12
-        ? "Unter dem regionalen Richtwert. Gut für einen schnellen Verkauf, prüfen wir gemeinsam, ob Potenzial verschenkt wird."
+        ? "Unter dem regionalen Richtwert. Gut für einen schnellen Verkauf. Wir prüfen gemeinsam, ob Potenzial verschenkt wird."
         : "Im Bereich des regionalen Richtwerts.";
 
   return (

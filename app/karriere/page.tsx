@@ -22,7 +22,7 @@ const HIGHLIGHTS = [
 ];
 
 const OWNER_ARGUMENTS = [
-  "Provision ab 0,95 % statt der üblichen 2–3 %",
+  "Provision ab 0.95 % statt der üblichen 2 bis 3 %",
   "CHF 0 Kosten, wenn nicht verkauft wird",
   "Gratis-Bewertung nach IAZI",
   "Käufer-Radar mit vorgemerkten Kaufinteressenten",

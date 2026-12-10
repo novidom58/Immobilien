@@ -55,7 +55,7 @@ export function MonthlyCost({ price }: { price: number }) {
             </div>
           </dl>
           <p className="mt-3 text-xs leading-relaxed text-ivory-dim">
-            Die Bank prüft mit 5% kalkulatorischem Zins. Dafür braucht es ein Haushaltseinkommen von etwa {chf(neededIncome)} pro Jahr.
+            Die Bank prüft mit 5 % kalkulatorischem Zins. Dafür braucht es ein Haushaltseinkommen von etwa {chf(neededIncome)} pro Jahr.
           </p>
         </div>
       </div>

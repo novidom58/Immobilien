@@ -252,7 +252,7 @@ function FinanzierungPanel() {
               ok ? "border-emerald-600/30 bg-emerald-600/10 text-emerald-800" : "border-amber/30 bg-amber/10 text-amber-soft"
             }`}
           >
-            {ok ? "✓ Tragbarkeit im Rahmen" : "⚠ Mind. 20% Eigenmittel empfohlen"}
+            {ok ? "✓ Tragbarkeit im Rahmen" : "⚠ Mind. 20 % Eigenmittel empfohlen"}
           </span>
           <p className="mt-3 text-xs leading-relaxed text-ivory-dim">
             Kalkulatorisch ca. <span className="text-ivory">{formatChf((mortgage * 0.05) / 12)} / Monat</span> bei 5% Zins

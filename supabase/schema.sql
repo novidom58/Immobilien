@@ -974,3 +974,115 @@ create policy "listing_deals_staff_own" on listing_deals for select
     bringer = public.my_berater()
     or exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater())
   );
+
+-- ---------------------------------------------------------------------
+-- Verkaufsmandat online unterschreiben: NoviDom legt das Mandat ins
+-- Kundenportal, der Kunde unterschreibt dort (Name, Unterschrift, Häkchen).
+-- Unterschreiben läuft nur über /api/mandat/unterschreiben (Service-Key),
+-- Kunden können ihr Mandat nur lesen. Das PDF liegt unter mandate/<user>/
+-- im Bucket kunden-dokumente und wird nur per befristetem Link gezeigt.
+-- ---------------------------------------------------------------------
+create table if not exists mandate (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  customer_id uuid references customers (id) on delete set null,
+  listing_id uuid references listings (id) on delete set null,
+  berater text,
+  objekt text not null,
+  preis_chf integer,
+  provision_pct numeric,
+  provision_min_chf integer,
+  laufzeit_monate integer not null default 6,
+  exklusiv boolean not null default true,
+  vereinbarungen text,
+  storage_path text,
+  status text not null default 'offen' check (status in ('offen', 'unterschrieben', 'zurueckgezogen')),
+  created_at timestamptz not null default now(),
+  signed_at timestamptz,
+  signed_name text,
+  signed_ip text,
+  signed_ua text,
+  signed_hash text,
+  signatur_png text
+);
+alter table mandate enable row level security;
+drop policy if exists "mandate_own_select" on mandate;
+create policy "mandate_own_select" on mandate for select using (user_id = auth.uid());
+drop policy if exists "mandate_admin_all" on mandate;
+create policy "mandate_admin_all" on mandate for all using (public.is_admin());
+drop policy if exists "mandate_staff_select" on mandate;
+create policy "mandate_staff_select" on mandate for select
+  using (public.my_berater() is not null and berater = public.my_berater());
+
+-- ---------------------------------------------------------------------
+-- Verkauf im Portal: Benachrichtigungen, Push, Kaufangebote,
+-- Preisvorschläge und Besichtigungen für Verkäufer.
+-- Verkäufer lesen Angebote und Preisvorschläge ihres Objekts; antworten
+-- läuft über /api/verkauf/* mit dem Service-Key. Termine sehen Verkäufer
+-- nur über den Server (ohne Namen oder Notizen der Interessenten).
+-- ---------------------------------------------------------------------
+alter table profiles add column if not exists portal_notified_at timestamptz;
+
+create table if not exists push_subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  endpoint text not null unique,
+  p256dh text not null,
+  auth text not null,
+  created_at timestamptz not null default now()
+);
+alter table push_subscriptions enable row level security;
+drop policy if exists "push_subscriptions_own" on push_subscriptions;
+create policy "push_subscriptions_own" on push_subscriptions for all
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+create table if not exists kaufangebote (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings (id) on delete cascade,
+  betrag_chf integer not null,
+  kaeufer text,
+  finanzierung text,
+  bedingungen text,
+  gueltig_bis date,
+  status text not null default 'neu' check (status in ('neu', 'angenommen', 'abgelehnt', 'gegenangebot', 'zurueckgezogen')),
+  gegen_chf integer,
+  antwort text,
+  beantwortet_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table kaufangebote enable row level security;
+drop policy if exists "kaufangebote_admin_all" on kaufangebote;
+create policy "kaufangebote_admin_all" on kaufangebote for all using (public.is_admin());
+drop policy if exists "kaufangebote_staff" on kaufangebote;
+create policy "kaufangebote_staff" on kaufangebote for all
+  using (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()))
+  with check (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()));
+drop policy if exists "kaufangebote_owner_select" on kaufangebote;
+create policy "kaufangebote_owner_select" on kaufangebote for select
+  using (exists (select 1 from listings l where l.id = listing_id and l.owner_id = auth.uid()));
+
+create table if not exists preisvorschlaege (
+  id uuid primary key default gen_random_uuid(),
+  listing_id uuid not null references listings (id) on delete cascade,
+  alt_chf integer,
+  neu_chf integer not null,
+  begruendung text,
+  status text not null default 'offen' check (status in ('offen', 'freigegeben', 'abgelehnt', 'zurueckgezogen')),
+  antwort text,
+  beantwortet_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table preisvorschlaege enable row level security;
+drop policy if exists "preisvorschlaege_admin_all" on preisvorschlaege;
+create policy "preisvorschlaege_admin_all" on preisvorschlaege for all using (public.is_admin());
+drop policy if exists "preisvorschlaege_staff" on preisvorschlaege;
+create policy "preisvorschlaege_staff" on preisvorschlaege for all
+  using (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()))
+  with check (exists (select 1 from listings l where l.id = listing_id and l.berater = public.my_berater()));
+drop policy if exists "preisvorschlaege_owner_select" on preisvorschlaege;
+create policy "preisvorschlaege_owner_select" on preisvorschlaege for select
+  using (exists (select 1 from listings l where l.id = listing_id and l.owner_id = auth.uid()));
+
+alter table termine add column if not exists verkaeufer_status text check (verkaeufer_status in ('bestaetigt', 'passt_nicht'));
+alter table termine add column if not exists verkaeufer_notiz text;
+alter table termine add column if not exists verkaeufer_at timestamptz;

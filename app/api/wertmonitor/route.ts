@@ -80,7 +80,7 @@ export async function POST(request: Request) {
         input.hypo_ablauf ? "\nIhre Hypothek behalten wir im Blick und melden uns rechtzeitig vor dem Ablauf mit besseren Konditionen." : "",
         "",
         "Freundliche Grüsse",
-        "Ihr Team von NoviDom Immobilien AG",
+        "Ihr Team der NoviDom Immobilien AG",
       ].join("\n"),
     });
     await resend.emails.send({

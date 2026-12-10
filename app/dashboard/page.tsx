@@ -27,7 +27,8 @@ import { formatChf } from "@/lib/valuation";
 import { mandatPunkte, type Mandat } from "@/lib/mandat";
 import { MandatSign } from "@/components/portal/MandatSign";
 import { AbschlussZeitstrahl, Angebote, Besichtigungen, PreisFreigabe, type PortalAngebot, type PortalPreis, type PortalTermin } from "@/components/portal/VerkaufAktionen";
-import { DocChecklist, verkaufUnterlagen } from "@/components/DocChecklist";
+import { DocChecklist } from "@/components/DocChecklist";
+import { verkaufUnterlagen } from "@/lib/checklists";
 import { PushToggle } from "@/components/portal/PushToggle";
 import { asDetails } from "@/lib/listingDetails";
 

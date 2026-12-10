@@ -435,7 +435,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   // ---------- Reiter «Immobilie» ----------
   const verkaufSection = listing && (
     <section id="verkauf" className="scroll-mt-6">
-      <h2 className={sectionHead}>Mein Verkauf</h2>
+      <h2 className={sectionHead}>Inserat und Zahlen</h2>
       <BankCard className="mt-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-[13px] text-ivory-dim">
@@ -616,9 +616,23 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           />
         </div>
       )}
-      <BankCard className="mt-3">
-        <WertmonitorForm portal initial={eigentum} />
-      </BankCard>
+      {eigentum ? (
+        <details className="group mt-3 rounded-[24px] border border-line bg-white p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between text-[15px] font-semibold text-ivory">
+            Angaben zur Immobilie ändern
+            <span aria-hidden className="text-2xl leading-none text-amber transition-transform group-open:rotate-45">
+              +
+            </span>
+          </summary>
+          <div className="mt-4">
+            <WertmonitorForm portal initial={eigentum} />
+          </div>
+        </details>
+      ) : (
+        <BankCard className="mt-3">
+          <WertmonitorForm portal initial={eigentum} />
+        </BankCard>
+      )}
     </section>
   );
 
@@ -733,9 +747,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       <section id="dokumente" className={sectionClass}>
         <h2 className={sectionHead}>Dokumente</h2>
         <p className={sectionIntro}>Laden Sie Ihre Unterlagen hier hoch. Ihr NoviDom-Team sieht sie sofort.</p>
-        <div className="mt-3">
+        <BankCard className="mt-3 !p-2">
           <MyDocuments />
-        </div>
+        </BankCard>
       </section>
 
       <section id="profil" className={sectionClass}>

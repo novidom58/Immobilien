@@ -26,7 +26,7 @@ export const SAMPLE_PLAN: FloorPlan = {
   rooms: [
     { name: "Wohnen / Essen / Küche", x: 500, y: 0, w: 800, h: 600 },
     { name: "Zimmer 1", x: 0, y: 0, w: 500, h: 380 },
-    { name: "Korridor", x: 0, y: 380, w: 750, h: 160 },
+    { name: "Korridor", x: 0, y: 380, w: 500, h: 160 },
     { name: "Zimmer 2", x: 0, y: 540, w: 380, h: 460 },
     { name: "Zimmer 3", x: 380, y: 540, w: 370, h: 460 },
     { name: "Bad", x: 750, y: 600, w: 250, h: 220 },

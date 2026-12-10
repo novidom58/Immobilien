@@ -64,7 +64,8 @@ export function PlanCalibrator({
         <div style={{ fontWeight: 600, fontSize: 16 }}>Massstab für den Grundriss-Planer</div>
         <p style={{ fontSize: 13, color: "#555", marginTop: 4, lineHeight: 1.5 }}>
           1. Klicke auf den Anfang und das Ende einer Strecke, deren Länge du kennst (z.B. eine bemasste Wand oder Raumbreite). 2. Gib die Länge in
-          Metern ein. Das eingeblendete Doppelbett (160 × 200 cm) muss dann realistisch gross wirken.
+          Metern ein. Das eingeblendete Doppelbett (160 × 200 cm) muss dann realistisch gross wirken. Zur Kontrolle: Bildbreite stehen lassen, zwei Punkte einer
+          anderen bemassten Wand klicken (ohne Länge einzugeben) und die angezeigte Länge mit dem Plan vergleichen.
         </p>
 
         <div style={{ position: "relative", marginTop: 12, display: "inline-block", maxWidth: "100%" }}>
@@ -157,6 +158,8 @@ export function PlanCalibrator({
           <span style={{ fontSize: 13, paddingBottom: 10, color: valid ? "#2e7d4f" : "#999" }}>
             {breite ? `Bildbreite = ${breite.toFixed(2)} m` : ""}
             {breite && !valid ? " (unrealistisch)" : ""}
+            {/* Kontrolle: bei bekannter Bildbreite misst eine neue Strecke ohne Längenangabe ihre Länge */}
+            {natural && !fromLine && direct > 0 && dist > 5 ? ` · markierte Strecke = ${((dist / natural.w) * direct).toFixed(2)} m` : ""}
           </span>
         </div>
 

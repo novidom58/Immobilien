@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import Link from "next/link";
-import { Copy, Minus, Plus, RotateCw, Save, Trash2 } from "lucide-react";
+import { Copy, Minus, Plus, RotateCw, Ruler, Save, Trash2 } from "lucide-react";
 import { FURNITURE, livingArea, roomArea, type FloorPlan, type FurnitureTemplate, type PlacedItem } from "@/lib/floorplan";
 import { saveLayout } from "@/app/dashboard/actions";
 
@@ -70,6 +70,9 @@ export function FloorPlanner({
   const [custom, setCustom] = useState({ label: "", w: "", d: "" });
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [dirty, setDirty] = useState(false);
+  // Massband: zwei Punkte antippen, Länge in Metern ablesen
+  const [measuring, setMeasuring] = useState(false);
+  const [measurePts, setMeasurePts] = useState<{ x: number; y: number }[]>([]);
 
   const selected = items.find((i) => i.id === selectedId) ?? null;
 
@@ -181,6 +184,12 @@ export function FloorPlanner({
           onPointerUp={onUp}
           onPointerCancel={onUp}
           onPointerDown={() => setSelectedId(null)}
+          onPointerDownCapture={(e) => {
+            if (!measuring) return;
+            e.stopPropagation();
+            const p = toPlan(e);
+            setMeasurePts((cur) => (cur.length >= 2 ? [p] : [...cur, p]));
+          }}
           role="img"
           aria-label={`Grundriss ${listing.title}`}
         >
@@ -232,6 +241,27 @@ export function FloorPlanner({
               <FurnitureShape item={item} selected={item.id === selectedId} />
             </g>
           ))}
+          {measurePts.map((p, i) => (
+            <circle key={i} cx={p.x} cy={p.y} r={9} fill="#c0392b" stroke="#fff" strokeWidth={3} style={{ pointerEvents: "none" }} />
+          ))}
+          {measurePts.length === 2 && (
+            <g style={{ pointerEvents: "none" }}>
+              <line x1={measurePts[0].x} y1={measurePts[0].y} x2={measurePts[1].x} y2={measurePts[1].y} stroke="#c0392b" strokeWidth={5} />
+              <text
+                x={(measurePts[0].x + measurePts[1].x) / 2}
+                y={(measurePts[0].y + measurePts[1].y) / 2 - 14}
+                textAnchor="middle"
+                fontSize={30}
+                fontWeight={700}
+                fill="#c0392b"
+                stroke="#fff"
+                strokeWidth={6}
+                paintOrder="stroke"
+              >
+                {(Math.hypot(measurePts[1].x - measurePts[0].x, measurePts[1].y - measurePts[0].y) / 100).toFixed(2)} m
+              </text>
+            </g>
+          )}
           {/* Massstab 1 m */}
           <g transform={`translate(0 ${plan.height + 25})`} style={{ pointerEvents: "none" }}>
             <line x1={0} y1={0} x2={100} y2={0} stroke="#191b1d" strokeWidth={4} />
@@ -248,12 +278,30 @@ export function FloorPlanner({
           <button type="button" aria-label="Vergrössern" disabled={zoom === ZOOMS.length - 1} onClick={() => setZoom((z) => Math.min(ZOOMS.length - 1, z + 1))} className="flex h-9 w-9 items-center justify-center rounded-full disabled:opacity-30">
             <Plus className="h-4 w-4" />
           </button>
+          <button
+            type="button"
+            aria-pressed={measuring}
+            onClick={() => {
+              setMeasuring((m) => !m);
+              setMeasurePts([]);
+              setSelectedId(null);
+            }}
+            className={`flex h-9 items-center gap-1.5 rounded-full px-3 text-sm ${measuring ? "bg-amber text-white" : ""}`}
+          >
+            <Ruler className="h-4 w-4" /> Messen
+          </button>
         </div>
       </div>
 
       {/* Werkzeuge für das gewählte Möbel */}
       <div className="flex min-h-[52px] flex-wrap items-center gap-2 rounded-2xl border border-line bg-ink-2 px-4 py-2.5">
-        {selected ? (
+        {measuring ? (
+          <span className="text-sm text-ivory">
+            {measurePts.length === 2
+              ? `Strecke: ${(Math.hypot(measurePts[1].x - measurePts[0].x, measurePts[1].y - measurePts[0].y) / 100).toFixed(2)} m. Neu antippen für die nächste Messung.`
+              : "Massband: Anfang und Ende einer Strecke im Grundriss antippen, zum Beispiel eine Wand."}
+          </span>
+        ) : selected ? (
           <>
             <span className="mr-auto text-sm text-ivory">
               <b>{selected.label}</b>{" "}

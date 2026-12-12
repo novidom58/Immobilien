@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, Landmark, Mail, Percent, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { CalendarClock, ChevronDown, Landmark, Mail, Pencil, Percent, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
 import { saveHypotheken } from "@/app/dashboard/actions";
+import { DotRow, MainCard } from "@/components/portal/bank/Bank";
 import { kennzahlen, marktvergleich, monateBis, type HypothekenDaten, type Richtzins, type Tranche } from "@/lib/hypothek";
 
 // Hypotheken-Cockpit: alle Tranchen auf einen Blick, wie ein Eigentümerportal
@@ -68,6 +69,8 @@ export function HypoCockpit({
   const [kontakt, setKontakt] = useState({ name: "", email: "", phone: "" });
   const [anfrage, setAnfrage] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [anfrageMsg, setAnfrageMsg] = useState<string | null>(null);
+  // Im Portal zuerst die ruhige Übersicht wie im Rest der App, Bearbeiten auf Wunsch
+  const [editing, setEditing] = useState(mode === "gast" || !initial?.tranchen.length);
 
   // Entwurf vom öffentlichen Rechner ins Portal mitnehmen (und umgekehrt merken)
   useEffect(() => {
@@ -103,7 +106,13 @@ export function HypoCockpit({
       try {
         sessionStorage.removeItem(ENTWURF);
       } catch {}
+      if (mode === "portal" && tranchen.length) setEditing(false);
     }
+  }
+
+  async function berichtUmschalten(v: boolean) {
+    setBericht(v);
+    await saveHypotheken({ tranchen, bericht: v });
   }
 
   async function verlaengern() {
@@ -117,6 +126,115 @@ export function HypoCockpit({
     const json = (await res?.json().catch(() => null)) as { error?: string } | null;
     setAnfrage(res?.ok ? "done" : "error");
     if (!res?.ok) setAnfrageMsg(json?.error ?? "Hat nicht geklappt. Bitte später nochmals versuchen.");
+  }
+
+  // Verlängerung über HypoCasa, nur mit Einwilligung
+  const verlaengerungBox = (
+      <div className="rounded-[18px] border border-line bg-white p-4">
+        <div className="flex items-center gap-2 font-display text-[15px] font-semibold text-ivory">
+          <Landmark className="h-4 w-4 text-amber" /> Verlängerung vergleichen lassen
+        </div>
+        <p className="mt-1 text-[13px] text-ivory-dim">Unser Partner HypoCasa vergleicht über 50 Banken, Versicherungen und Pensionskassen. Persönlich und kostenlos.</p>
+        {anfrage === "done" ? (
+          <p className="mt-3 text-[14px] font-semibold text-[#2f855a]">Danke! HypoCasa meldet sich in den nächsten Tagen bei Ihnen.</p>
+        ) : (
+          <>
+            {mode === "gast" && (
+              <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                {(["name", "email", "phone"] as const).map((f) => (
+                  <input
+                    key={f}
+                    value={kontakt[f]}
+                    onChange={(e) => setKontakt({ ...kontakt, [f]: e.target.value })}
+                    placeholder={f === "name" ? "Vor- und Nachname" : f === "email" ? "E-Mail" : "Telefon (optional)"}
+                    type={f === "email" ? "email" : "text"}
+                    className="w-full min-w-0 rounded-xl border border-line px-3 py-2.5 text-[14px] text-ivory outline-none focus:border-amber"
+                  />
+                ))}
+              </div>
+            )}
+            <label className="mt-3 flex items-start gap-2.5 text-[12px] leading-relaxed text-ivory-dim">
+              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-amber" />
+              Ich bin einverstanden, dass meine Angaben und die erfassten Tranchen für den Vergleich an unseren Partner HypoCasa weitergegeben werden.
+            </label>
+            <button
+              type="button"
+              onClick={verlaengern}
+              disabled={!consent || !tranchen.length || anfrage === "sending"}
+              className="mt-3 rounded-full bg-night px-6 py-3 text-sm font-semibold text-ink disabled:opacity-40"
+            >
+              {anfrage === "sending" ? "Wird gesendet…" : "Vergleich anfragen"}
+            </button>
+            {anfrageMsg && <p className="mt-2 text-[13px] text-[#c0392b]">{anfrageMsg}</p>}
+          </>
+        )}
+      </div>
+  );
+
+  // Portal: Übersicht im Bank-App-Stil (Hauptkarte und Zeilen mit Punkt)
+  if (mode === "portal" && !editing) {
+    return (
+      <div className="grid gap-2 [&>*]:min-w-0">
+        <MainCard label="Hypothek total" value={chf(k.total)} sub={`Ø Zins ${k.avgZins.toFixed(2)} % · ${chf(k.zinsJahr / 12)} pro Monat`} />
+        {tranchen.map((t) => {
+          const m = monateBis(t.ablauf);
+          const best = Math.max(0, ...marktvergleich(t, zinsen).map((o) => o.differenzJahr));
+          return (
+            <DotRow
+              key={t.id}
+              title={`${t.bank || "Tranche"} · ${t.art === "saron" ? "SARON" : "Festhypothek"}`}
+              sub={`${chf(t.betrag)} · ${t.zins.toFixed(2)} %${m !== null ? (m >= 0 ? ` · noch ${m} Monate` : " · abgelaufen") : ""}`}
+              tag={best > 0 ? `spart ${Math.round(best).toLocaleString("de-CH").replace(/,/g, "'")}/J.` : undefined}
+              dot={m === null ? "none" : m <= 12 ? "red" : m <= 18 ? "gold" : "green"}
+            />
+          );
+        })}
+        <p className="px-1 text-[12px] text-ivory-dim">
+          {[k.belehnung !== null ? `Belehnung ${Math.round(k.belehnung * 100)} %` : null, k.amortJahr ? `Amortisation ${chf(k.amortJahr)} pro Jahr` : null, `Zinskosten ${chf(k.zinsJahr)} pro Jahr`]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        <div className="flex items-center gap-3.5 rounded-[18px] border border-line bg-white px-4 py-3.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-2 text-amber">
+            <Mail className="h-[18px] w-[18px]" strokeWidth={1.6} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[15px] font-semibold text-ivory">Monatlicher Bericht</span>
+            <span className="block text-[13px] text-ivory-dim">{bericht ? "Kommt jeden Monat per Mail." : "Ausgeschaltet."}</span>
+          </span>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={bericht}
+            aria-label="Monatlicher Hypotheken-Bericht"
+            onClick={() => berichtUmschalten(!bericht)}
+            className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${bericht ? "bg-amber" : "bg-ink-3"}`}
+          >
+            <span className={`absolute top-1 h-5 w-5 rounded-full bg-white shadow transition-all ${bericht ? "left-6" : "left-1"}`} />
+          </button>
+        </div>
+        <details className="group rounded-[18px] border border-line bg-white px-4 py-3.5">
+          <summary className="flex cursor-pointer list-none items-center gap-3.5">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink-2 text-amber">
+              <Landmark className="h-[18px] w-[18px]" strokeWidth={1.6} />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-[15px] font-semibold text-ivory">Verlängerung vergleichen</span>
+              <span className="block text-[13px] text-[#b7791f]">Mit HypoCasa</span>
+            </span>
+            <ChevronDown className="h-4 w-4 text-ivory-dim transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="mt-3 [&>div]:border-0 [&>div]:p-0">{verlaengerungBox}</div>
+        </details>
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-[10px] bg-ink-2 px-4 py-2.5 text-[13px] font-semibold text-ivory hover:bg-ink-3"
+        >
+          <Pencil className="h-3.5 w-3.5" /> Tranchen bearbeiten
+        </button>
+      </div>
+    );
   }
 
   const naechsteTone = !k.naechste ? undefined : k.naechste.monate <= 12 ? "red" : k.naechste.monate <= 18 ? "gold" : "green";
@@ -272,6 +390,11 @@ export function HypoCockpit({
             <button type="button" onClick={speichern} disabled={save === "saving"} className="rounded-full bg-amber px-6 py-3 text-sm font-semibold text-white disabled:opacity-50">
               {save === "saving" ? "Wird gespeichert…" : "Speichern"}
             </button>
+            {initial?.tranchen.length ? (
+              <button type="button" onClick={() => setEditing(false)} className="rounded-full border border-line px-5 py-3 text-sm font-semibold text-ivory">
+                Abbrechen
+              </button>
+            ) : null}
             {save === "saved" && <span className="text-[13px] text-[#2f855a]">Gespeichert.</span>}
             {save === "error" && <span className="text-[13px] text-[#c0392b]">{saveMsg}</span>}
           </div>
@@ -288,46 +411,7 @@ export function HypoCockpit({
         </div>
       )}
 
-      {/* Verlängerung über HypoCasa, nur mit Einwilligung */}
-      <div className="rounded-[18px] border border-line bg-white p-4">
-        <div className="flex items-center gap-2 font-display text-[15px] font-semibold text-ivory">
-          <Landmark className="h-4 w-4 text-amber" /> Verlängerung vergleichen lassen
-        </div>
-        <p className="mt-1 text-[13px] text-ivory-dim">Unser Partner HypoCasa vergleicht über 50 Banken, Versicherungen und Pensionskassen. Persönlich und kostenlos.</p>
-        {anfrage === "done" ? (
-          <p className="mt-3 text-[14px] font-semibold text-[#2f855a]">Danke! HypoCasa meldet sich in den nächsten Tagen bei Ihnen.</p>
-        ) : (
-          <>
-            {mode === "gast" && (
-              <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                {(["name", "email", "phone"] as const).map((f) => (
-                  <input
-                    key={f}
-                    value={kontakt[f]}
-                    onChange={(e) => setKontakt({ ...kontakt, [f]: e.target.value })}
-                    placeholder={f === "name" ? "Vor- und Nachname" : f === "email" ? "E-Mail" : "Telefon (optional)"}
-                    type={f === "email" ? "email" : "text"}
-                    className="w-full min-w-0 rounded-xl border border-line px-3 py-2.5 text-[14px] text-ivory outline-none focus:border-amber"
-                  />
-                ))}
-              </div>
-            )}
-            <label className="mt-3 flex items-start gap-2.5 text-[12px] leading-relaxed text-ivory-dim">
-              <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-4 w-4 shrink-0 accent-amber" />
-              Ich bin einverstanden, dass meine Angaben und die erfassten Tranchen für den Vergleich an unseren Partner HypoCasa weitergegeben werden.
-            </label>
-            <button
-              type="button"
-              onClick={verlaengern}
-              disabled={!consent || !tranchen.length || anfrage === "sending"}
-              className="mt-3 rounded-full bg-night px-6 py-3 text-sm font-semibold text-ink disabled:opacity-40"
-            >
-              {anfrage === "sending" ? "Wird gesendet…" : "Vergleich anfragen"}
-            </button>
-            {anfrageMsg && <p className="mt-2 text-[13px] text-[#c0392b]">{anfrageMsg}</p>}
-          </>
-        )}
-      </div>
+      {verlaengerungBox}
     </div>
   );
 }

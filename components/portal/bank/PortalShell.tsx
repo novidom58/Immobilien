@@ -26,6 +26,7 @@ const SECTION_TAB: Record<string, PortalTabId> = {
   unterlagen: "immobilie",
   verkauf: "immobilie",
   eigentum: "immobilie",
+  hypothek: "immobilie",
   verkaufen: "immobilie",
   weg: "kaufen",
   suchprofil: "kaufen",
@@ -47,6 +48,7 @@ const SECTION_ALIAS: Record<string, string> = { finanzierung: "kaufkraft", versi
 const FOKUS: Record<string, string> = {
   verkaufen: "eigentum",
   eigentum: "eigentum",
+  hypothek: "hypothek",
   kaufen: "suchprofil",
   finanzieren: "kaufkraft",
   versichern: "t-mehr",

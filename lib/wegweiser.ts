@@ -67,6 +67,7 @@ export const CRM_WEGWEISER: WegGruppe[] = [
 
 /** Neue Funktionen fürs Team, neueste zuerst. */
 export const NEUIGKEITEN: { datum: string; text: string; href?: string }[] = [
+  { datum: "2026-12-12", text: "Hypotheken-Cockpit: Kunden erfassen ihre Tranchen im Portal (Finanzieren-Seite ohne Login zum Ausprobieren) und erhalten jeden Monat einen Hypotheken-Bericht. Verlängerungen gehen nur mit Häkchen an HypoCasa.", href: "/leistungen/finanzieren#cockpit" },
   { datum: "2026-12-06", text: "Verkaufsmandat online: In der Kundenakte ins Portal legen, der Kunde unterschreibt dort und bekommt eine Bestätigung.", href: "/admin/kunden" },
   { datum: "2026-12-06", text: "Inserate: Unter «Verkauf im Kundenportal» Kaufangebote, Preisvorschläge, Besichtigungen und Notar/Übergabe eintragen. Der Verkäufer antwortet im Portal, Sie bekommen eine Mail.", href: "/admin/inserate" },
   { datum: "2026-12-06", text: "Kunden bekommen bei Neuem automatisch eine kurze Mail und auf Wunsch eine Push-Mitteilung aufs Handy.", href: "/admin/hilfe" },
@@ -85,6 +86,7 @@ export const PORTAL_WEGWEISER: { frage: string; antwort: string }[] = [
   { frage: "Wie läuft mein Verkauf?", antwort: "Unter «Immobilie»: Angebote, Besichtigungen, Aufrufe, Feedback, Dokumente und die Schritte bis zur Übergabe." },
   { frage: "Was ist meine Immobilie wert?", antwort: "Unter «Immobilie» mit dem Wertmonitor. Jedes Quartal kommt der neue Richtwert per Mail." },
   { frage: "Wo sehe ich passende Objekte?", antwort: "Unter «Kaufen». Mit dem Suchprofil sehen Sie neue Objekte zuerst, oft vor den Portalen." },
+  { frage: "Wo sehe ich meine Hypothek?", antwort: "Unter «Immobilie» bei «Meine Hypothek»: alle Tranchen, Zinskosten, Ablauf und Vergleich mit den aktuellen Zinsen." },
   { frage: "Kann ich mir das leisten?", antwort: "Unter «Kaufen» bei «Kaufkraft». Verbindlich prüft unser Partner HypoCasa, nur wenn Sie das möchten." },
   { frage: "Wie richte ich eine Wohnung ein?", antwort: "Unter «Planer»: Objekt mit Grundriss wählen und Möbel massstabsgetreu platzieren." },
   { frage: "Wo lade ich Unterlagen hoch?", antwort: "Unter «Mehr» bei «Dokumente». Ihr NoviDom-Team sieht sie sofort." },

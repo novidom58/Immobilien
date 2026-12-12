@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Resend } from "resend";
-import { berichtZeilen, sanitizeHypotheken, type Richtzins } from "@/lib/hypothek";
+import { berichtZeilen, sanitizeHypotheken } from "@/lib/hypothek";
 
 // Monatlicher Hypotheken-Bericht an Kunden, die ihn im Cockpit eingeschaltet
 // haben. Pro Lauf höchstens LIMIT Mails, damit das Tageslimit von Resend
@@ -14,8 +14,6 @@ const FROM = process.env.LEADS_EMAIL_FROM || "NoviDom Immobilien AG <onboarding@
 export async function sendHypoBerichte(admin: SupabaseClient, resend: Resend, now = new Date()) {
   const { data: rows, error } = await admin.from("customer_plans").select("user_id, hypotheken, eigentum").not("hypotheken", "is", null);
   if (error) return { fehler: error.message.includes("hypotheken") ? "SQL «Hypotheken-Cockpit» fehlt" : error.message };
-  const { data: zinsRows } = await admin.from("zinssaetze").select("laufzeit, zins");
-  const zinsen: Richtzins[] = ((zinsRows ?? []) as { laufzeit: string; zins: number }[]).map((z) => ({ laufzeit: z.laufzeit, zins: Number(z.zins) }));
   const monat = now.toLocaleDateString("de-CH", { month: "long", year: "numeric", timeZone: "Europe/Zurich" });
 
   let sent = 0;
@@ -39,12 +37,10 @@ export async function sendHypoBerichte(admin: SupabaseClient, resend: Resend, no
         "",
         `Hier Ihr Hypotheken-Bericht für ${monat}:`,
         "",
-        ...berichtZeilen(daten, zinsen, wert, now),
+        ...berichtZeilen(daten, wert, now),
         "",
         `Alle Details und Anpassungen im Kundenportal: ${SITE}/dashboard#hypothek`,
-        "Einen Vergleich für die Verlängerung macht unser Partner HypoCasa, kostenlos und nur wenn Sie ihn im Portal anfragen.",
-        "",
-        "Richtzinsen sind unverbindlich; Ihr persönlicher Zins hängt von Objekt und Tragbarkeit ab.",
+        "Aktuelle Zinsen und verbindliche Offerten macht unser Partner HypoCasa, kostenlos und nur wenn Sie im Portal einen Vergleich anfragen.",
         "Keinen Bericht mehr? Im Kundenportal unter «Meine Hypothek» abstellen.",
         "",
         "Freundliche Grüsse",

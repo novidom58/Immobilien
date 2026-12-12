@@ -86,7 +86,7 @@ export const PORTAL_WEGWEISER: { frage: string; antwort: string }[] = [
   { frage: "Wie läuft mein Verkauf?", antwort: "Unter «Immobilie»: Angebote, Besichtigungen, Aufrufe, Feedback, Dokumente und die Schritte bis zur Übergabe." },
   { frage: "Was ist meine Immobilie wert?", antwort: "Unter «Immobilie» mit dem Wertmonitor. Jedes Quartal kommt der neue Richtwert per Mail." },
   { frage: "Wo sehe ich passende Objekte?", antwort: "Unter «Kaufen». Mit dem Suchprofil sehen Sie neue Objekte zuerst, oft vor den Portalen." },
-  { frage: "Wo sehe ich meine Hypothek?", antwort: "Unter «Immobilie» bei «Meine Hypothek»: alle Tranchen, Zinskosten, Ablauf und Vergleich mit den aktuellen Zinsen." },
+  { frage: "Wo sehe ich meine Hypothek?", antwort: "Unter «Immobilie» bei «Meine Hypothek»: alle Tranchen, Zinskosten, Ablauf und Belehnung. Aktuelle Zinsen und Offerten über HypoCasa." },
   { frage: "Kann ich mir das leisten?", antwort: "Unter «Kaufen» bei «Kaufkraft». Verbindlich prüft unser Partner HypoCasa, nur wenn Sie das möchten." },
   { frage: "Wie richte ich eine Wohnung ein?", antwort: "Unter «Planer»: Objekt mit Grundriss wählen und Möbel massstabsgetreu platzieren." },
   { frage: "Wo lade ich Unterlagen hoch?", antwort: "Unter «Mehr» bei «Dokumente». Ihr NoviDom-Team sieht sie sofort." },

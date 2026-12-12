@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, ChevronDown, Landmark, Mail, Pencil, Percent, Plus, Trash2, TrendingDown, TrendingUp } from "lucide-react";
+import { CalendarClock, ChevronDown, Landmark, Mail, Pencil, Percent, Plus, Trash2, TrendingDown } from "lucide-react";
 import { saveHypotheken } from "@/app/dashboard/actions";
 import { DotRow, MainCard } from "@/components/portal/bank/Bank";
-import { kennzahlen, marktvergleich, monateBis, type HypothekenDaten, type Richtzins, type Tranche } from "@/lib/hypothek";
+import { kennzahlen, monateBis, type HypothekenDaten, type Tranche } from "@/lib/hypothek";
 
 // Hypotheken-Cockpit: alle Tranchen auf einen Blick, wie ein Eigentümerportal
 // für die Finanzierung. Im Portal gespeichert, auf der Website als Rechner ohne Login.
@@ -51,12 +51,10 @@ function Stat({ icon: Icon, label, value, sub, tone }: { icon: typeof Percent; l
 
 export function HypoCockpit({
   initial,
-  zinsen,
   wert,
   mode,
 }: {
   initial: HypothekenDaten | null;
-  zinsen: Richtzins[];
   /** Richtwert der Immobilie aus dem Wertmonitor, falls bekannt */
   wert: number | null;
   mode: "portal" | "gast";
@@ -134,7 +132,9 @@ export function HypoCockpit({
         <div className="flex items-center gap-2 font-display text-[15px] font-semibold text-ivory">
           <Landmark className="h-4 w-4 text-amber" /> Verlängerung vergleichen lassen
         </div>
-        <p className="mt-1 text-[13px] text-ivory-dim">Unser Partner HypoCasa vergleicht über 50 Banken, Versicherungen und Pensionskassen. Persönlich und kostenlos.</p>
+        <p className="mt-1 text-[13px] text-ivory-dim">
+          Aktuelle Zinsen und verbindliche Offerten macht unser Partner HypoCasa, mit Vergleich über 50 Banken, Versicherungen und Pensionskassen. Persönlich und kostenlos.
+        </p>
         {anfrage === "done" ? (
           <p className="mt-3 text-[14px] font-semibold text-[#2f855a]">Danke! HypoCasa meldet sich in den nächsten Tagen bei Ihnen.</p>
         ) : (
@@ -178,13 +178,11 @@ export function HypoCockpit({
         <MainCard label="Hypothek total" value={chf(k.total)} sub={`Ø Zins ${k.avgZins.toFixed(2)} % · ${chf(k.zinsJahr / 12)} pro Monat`} />
         {tranchen.map((t) => {
           const m = monateBis(t.ablauf);
-          const best = Math.max(0, ...marktvergleich(t, zinsen).map((o) => o.differenzJahr));
           return (
             <DotRow
               key={t.id}
               title={`${t.bank || "Tranche"} · ${t.art === "saron" ? "SARON" : "Festhypothek"}`}
               sub={`${chf(t.betrag)} · ${t.zins.toFixed(2)} %${m !== null ? (m >= 0 ? ` · noch ${m} Monate` : " · abgelaufen") : ""}`}
-              tag={best > 0 ? `spart ${Math.round(best).toLocaleString("de-CH").replace(/,/g, "'")}/J.` : undefined}
               dot={m === null ? "none" : m <= 12 ? "red" : m <= 18 ? "gold" : "green"}
             />
           );
@@ -303,8 +301,6 @@ export function HypoCockpit({
       {/* Tranchen */}
       <div className="grid gap-3">
         {rows.map((r, i) => {
-          const t = toTranche(r);
-          const vergleich = t.betrag && t.zins ? marktvergleich(t, zinsen) : [];
           return (
             <div key={r.id} className="rounded-[18px] border border-line bg-white p-4">
               <div className="flex items-center justify-between gap-3">
@@ -344,20 +340,6 @@ export function HypoCockpit({
                   <input value={r.amortisation} onChange={(e) => patch(r.id, { amortisation: e.target.value })} inputMode="numeric" placeholder="0" className="w-full min-w-0 rounded-xl border border-line px-3 py-2.5 text-[14px] text-ivory outline-none focus:border-amber" />
                 </label>
               </div>
-              {vergleich.length > 0 && (
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {vergleich.map((o) => (
-                    <span
-                      key={o.laufzeit}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-semibold ${o.differenzJahr > 0 ? "bg-[#2f855a]/10 text-[#2f855a]" : "bg-ink-2 text-ivory-dim"}`}
-                    >
-                      {o.differenzJahr > 0 ? <TrendingDown className="h-3.5 w-3.5" /> : <TrendingUp className="h-3.5 w-3.5" />}
-                      Heute {o.label} {o.zins.toFixed(2)} %
-                      {o.differenzJahr > 0 ? ` · ${chf(o.differenzJahr)} pro Jahr günstiger` : o.differenzJahr < 0 ? ` · ${chf(-o.differenzJahr)} pro Jahr teurer` : ""}
-                    </span>
-                  ))}
-                </div>
-              )}
               {rows.length > 1 && (
                 <button type="button" onClick={() => setRows((list) => list.filter((x) => x.id !== r.id))} className="mt-3 inline-flex items-center gap-1.5 text-[12px] text-ivory-dim hover:text-[#c0392b]">
                   <Trash2 className="h-3.5 w-3.5" /> Tranche entfernen
@@ -372,7 +354,7 @@ export function HypoCockpit({
           </button>
         )}
         <p className="text-[12px] text-ivory-dim">
-          {zinsen.length ? "Vergleich mit den aktuellen Richtzinsen bei guter Bonität. Ihr persönlicher Zins kann abweichen." : "Der Marktvergleich erscheint, sobald die aktuellen Richtzinsen erfasst sind."}
+          Zinskosten aus Ihren eigenen Angaben. Aktuelle Zinsen und verbindliche Offerten erhalten Sie bei unserem Partner HypoCasa.
         </p>
       </div>
 
@@ -383,7 +365,7 @@ export function HypoCockpit({
             <input type="checkbox" checked={bericht} onChange={(e) => setBericht(e.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-amber" />
             <span>
               <span className="font-semibold">Monatlicher Hypotheken-Bericht per Mail</span>
-              <span className="block text-[13px] text-ivory-dim">Zinskosten, nächster Ablauf und Vergleich mit den aktuellen Zinsen. Kostenlos, jederzeit abstellbar.</span>
+              <span className="block text-[13px] text-ivory-dim">Zinskosten, Belehnung und nächster Ablauf. Kostenlos, jederzeit abstellbar.</span>
             </span>
           </label>
           <div className="mt-3 flex flex-wrap items-center gap-3">

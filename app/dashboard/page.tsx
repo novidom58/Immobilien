@@ -31,7 +31,7 @@ import { DocChecklist } from "@/components/DocChecklist";
 import { verkaufUnterlagen } from "@/lib/checklists";
 import { PushToggle } from "@/components/portal/PushToggle";
 import { HypoCockpit } from "@/components/portal/HypoCockpit";
-import { kennzahlen, sanitizeHypotheken, type Richtzins } from "@/lib/hypothek";
+import { kennzahlen, sanitizeHypotheken } from "@/lib/hypothek";
 import { asDetails } from "@/lib/listingDetails";
 
 export const metadata: Metadata = {
@@ -275,10 +275,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   };
   const feedbackSummary = summarizeFeedback(feedback);
   const eigentum = plan?.eigentum ?? null;
-  // Hypotheken-Cockpit: eigene Tranchen und die aktuellen Richtzinsen (öffentlich lesbar)
+  // Hypotheken-Cockpit: eigene Angaben des Kunden (Zinsen und Offerten macht HypoCasa)
   const hypotheken = sanitizeHypotheken((planRes.data as { hypotheken?: unknown } | null)?.hypotheken);
-  const { data: zinsRows } = await supabase.from("zinssaetze").select("laufzeit, zins");
-  const zinsen = ((zinsRows ?? []) as { laufzeit: string; zins: number }[]).map((z) => ({ laufzeit: z.laufzeit, zins: Number(z.zins) })) as Richtzins[];
   const hypoKz = hypotheken.tranchen.length ? kennzahlen(hypotheken.tranchen, eigentum?.wert.mid ?? null) : null;
   const hypoMonths = eigentum?.hypo_ablauf
     ? Math.round((new Date(eigentum.hypo_ablauf).getTime() - new Date().getTime()) / (30.44 * 24 * 3_600_000))
@@ -659,10 +657,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <section id="hypothek" className={sectionClass}>
       <h2 className={sectionHead}>Meine Hypothek</h2>
       <p className={sectionIntro}>
-        Alle Tranchen auf einen Blick: Zinskosten, Ablauf, Belehnung und der Vergleich mit den aktuellen Zinsen. Auf Wunsch jeden Monat als Bericht per Mail.
+        Alle Tranchen auf einen Blick: Zinskosten, Ablauf und Belehnung. Auf Wunsch jeden Monat als Bericht per Mail. Aktuelle Zinsen und Offerten macht unser Partner HypoCasa.
       </p>
       <div className="mt-3">
-        <HypoCockpit initial={hypotheken.tranchen.length ? hypotheken : null} zinsen={zinsen} wert={eigentum?.wert.mid ?? null} mode="portal" />
+        <HypoCockpit initial={hypotheken.tranchen.length ? hypotheken : null} wert={eigentum?.wert.mid ?? null} mode="portal" />
       </div>
     </section>
   );

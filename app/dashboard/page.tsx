@@ -30,6 +30,8 @@ import { AbschlussZeitstrahl, Angebote, Besichtigungen, PreisFreigabe, type Port
 import { DocChecklist } from "@/components/DocChecklist";
 import { verkaufUnterlagen } from "@/lib/checklists";
 import { PushToggle } from "@/components/portal/PushToggle";
+import { HypoCockpit } from "@/components/portal/HypoCockpit";
+import { kennzahlen, sanitizeHypotheken, type Richtzins } from "@/lib/hypothek";
 import { asDetails } from "@/lib/listingDetails";
 
 export const metadata: Metadata = {
@@ -273,6 +275,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   };
   const feedbackSummary = summarizeFeedback(feedback);
   const eigentum = plan?.eigentum ?? null;
+  // Hypotheken-Cockpit: eigene Tranchen und die aktuellen Richtzinsen (öffentlich lesbar)
+  const hypotheken = sanitizeHypotheken((planRes.data as { hypotheken?: unknown } | null)?.hypotheken);
+  const { data: zinsRows } = await supabase.from("zinssaetze").select("laufzeit, zins");
+  const zinsen = ((zinsRows ?? []) as { laufzeit: string; zins: number }[]).map((z) => ({ laufzeit: z.laufzeit, zins: Number(z.zins) })) as Richtzins[];
+  const hypoKz = hypotheken.tranchen.length ? kennzahlen(hypotheken.tranchen, eigentum?.wert.mid ?? null) : null;
   const hypoMonths = eigentum?.hypo_ablauf
     ? Math.round((new Date(eigentum.hypo_ablauf).getTime() - new Date().getTime()) / (30.44 * 24 * 3_600_000))
     : null;
@@ -377,9 +384,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           />
         )}
         <DotRow
-          title={eigentum ? "Hypothek" : "Wertmonitor"}
+          title={hypoKz ? "Meine Hypothek" : eigentum ? "Hypothek" : "Wertmonitor"}
           sub={
-            eigentum
+            hypoKz
+              ? `${formatChf(hypoKz.total)} · Ø ${hypoKz.avgZins.toFixed(2)} %${hypoKz.naechste ? ` · nächster Ablauf in ${hypoKz.naechste.monate} Monaten` : ""}`
+              : eigentum
               ? hypoMonths !== null
                 ? hypoMonths > 0
                   ? `Läuft noch ${hypoMonths} Monate`
@@ -387,8 +396,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 : `Richtwert ${formatChf(eigentum.wert.mid)}`
               : "Wert Ihrer Immobilie jedes Quartal per Mail"
           }
-          dot={eigentum ? (hypoMonths !== null && hypoMonths <= 12 ? "red" : "green") : "gold"}
-          href="#eigentum"
+          dot={
+            hypoKz
+              ? hypoKz.naechste && hypoKz.naechste.monate <= 12
+                ? "red"
+                : "green"
+              : eigentum
+                ? hypoMonths !== null && hypoMonths <= 12
+                  ? "red"
+                  : "green"
+                : "gold"
+          }
+          href={hypoKz || eigentum ? "#hypothek" : "#eigentum"}
         />
         <DotRow
           title="Suchprofil"
@@ -636,6 +655,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     </section>
   );
 
+  const hypothekSection = (
+    <section id="hypothek" className={sectionClass}>
+      <h2 className={sectionHead}>Meine Hypothek</h2>
+      <p className={sectionIntro}>
+        Alle Tranchen auf einen Blick: Zinskosten, Ablauf, Belehnung und der Vergleich mit den aktuellen Zinsen. Auf Wunsch jeden Monat als Bericht per Mail.
+      </p>
+      <div className="mt-3">
+        <HypoCockpit initial={hypotheken.tranchen.length ? hypotheken : null} zinsen={zinsen} wert={eigentum?.wert.mid ?? null} mode="portal" />
+      </div>
+    </section>
+  );
+
   const verkaufenCta = !listing && (
     <section id="verkaufen" className={sectionClass}>
       <h2 className={sectionHead}>Verkaufen</h2>
@@ -813,6 +844,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {verkaufSection}
           {unterlagenSection}
           {eigentumSection}
+          {hypothekSection}
           {verkaufenCta}
         </>
       ),

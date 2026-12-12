@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createResendClient } from "@/lib/resend";
 import { sendBuyerAlerts } from "@/lib/buyerAlert";
+import { sendHypoBerichte } from "@/lib/hypoBericht";
 import { GET as weeklyReport } from "@/app/api/cron/weekly-report/route";
 import { GET as monitor } from "@/app/api/cron/monitor/route";
 
@@ -21,6 +22,7 @@ type Row = Record<string, unknown>;
  * 1. Käufer-Alarm für neue Objekte (mit Foto), an alle passenden Suchprofile
  * 2. Feedback-Link per Mail an Kunden, die gestern besichtigt haben
  * 2b. Zwei Tage nach einer Exposé-Anfrage: Besichtigung anbieten
+ * 3. Monatlicher Hypotheken-Bericht aus dem Hypotheken-Cockpit
  * (Die Tagesübersicht fürs Team verschickt neu /api/cron/morning um 7:30.)
  * Montags läuft zusätzlich der Wochenbericht an Eigentümer, dienstags
  * Wertmonitor und Hypothekenwächter (früher eigene Crons).
@@ -142,6 +144,9 @@ export async function GET(request: Request) {
 
   // Die Tagesübersicht ans Team kommt neu um 7:30 Uhr (siehe /api/cron/morning)
   const weekday = now.toLocaleString("en-US", { timeZone: "Europe/Zurich", weekday: "short" }); // Mon, Tue, …
+
+  // 3. Monatlicher Hypotheken-Bericht (pro Kunde alle 28 Tage, gestaffelt wegen Tageslimit)
+  result.hypothekenBericht = await sendHypoBerichte(admin, resend, now).catch((e) => ({ fehler: String(e) }));
 
   // 4. Wöchentliche Abläufe (bisher eigene Crons)
   if (weekday === "Mon") result.wochenbericht = (await (await weeklyReport(request)).json().catch(() => null)) ?? true;

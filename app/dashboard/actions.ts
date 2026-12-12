@@ -7,6 +7,7 @@ import { createResendClient } from "@/lib/resend";
 import { sanitizeItems } from "@/lib/floorplan";
 import { maxPrice } from "@/lib/finance";
 import { parseOwnerInput, ownerValue, upsertOwner } from "@/lib/wertmonitor";
+import { sanitizeHypotheken } from "@/lib/hypothek";
 
 const OBJEKT_TYPES = ["Haus", "Wohnung", "Rendite", "Andere"];
 const ZEITPUNKTE = ["sofort", "3-6 Monate", "6-12 Monate", "1-2 Jahre", "nur am Schauen"];
@@ -266,5 +267,33 @@ export async function notifyUpload(fileNames: string[], bereich: string) {
       text: `${name} (${user.email ?? "ohne E-Mail"}${profile?.phone ? `, ${profile.phone}` : ""}) hat im Kundenportal ${fileNames.length === 1 ? "eine Datei" : `${fileNames.length} Dateien`} hochgeladen (${bereich}):\n\n${list}\n\nAnsehen: ${site}/admin/unterlagen`,
     })
     .catch(() => null);
+  return { error: null };
+}
+
+/**
+ * Hypotheken-Cockpit speichern: Tranchen des Kunden. Der früheste Ablauf und
+ * die Summe gehen in die NoviDom-Kundenakte (Hypothekenwächter), nicht an HypoCasa.
+ */
+export async function saveHypotheken(raw: unknown) {
+  const { supabase, user } = await requireUser();
+  if (!supabase || !user) return { error: "Bitte melden Sie sich an." };
+  const daten = sanitizeHypotheken(raw);
+  const { data: current } = await supabase.from("customer_plans").select("hypotheken").eq("user_id", user.id).maybeSingle();
+  const prev = sanitizeHypotheken(current?.hypotheken);
+  const { error } = await supabase
+    .from("customer_plans")
+    .upsert({ user_id: user.id, hypotheken: { ...daten, bericht_at: prev.bericht_at ?? null }, updated_at: new Date().toISOString() });
+  if (error) return { error: error.message.includes("hypotheken") ? "Dieser Bereich wird gerade eingerichtet." : "Speichern hat nicht geklappt." };
+
+  const admin = serviceClient();
+  if (admin && daten.tranchen.length) {
+    const customerId = await findCustomerId(admin, user.id, user.email);
+    if (customerId) {
+      const ablauf = daten.tranchen.map((t) => t.ablauf).filter(Boolean).sort()[0] ?? null;
+      const betrag = daten.tranchen.reduce((s, t) => s + t.betrag, 0);
+      await admin.from("customers").update({ hypo_betrag: betrag, ...(ablauf ? { hypo_ablauf: ablauf } : {}) }).eq("id", customerId);
+    }
+  }
+  revalidatePath("/dashboard");
   return { error: null };
 }

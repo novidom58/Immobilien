@@ -1086,3 +1086,9 @@ create policy "preisvorschlaege_owner_select" on preisvorschlaege for select
 alter table termine add column if not exists verkaeufer_status text check (verkaeufer_status in ('bestaetigt', 'passt_nicht'));
 alter table termine add column if not exists verkaeufer_notiz text;
 alter table termine add column if not exists verkaeufer_at timestamptz;
+
+-- ---------------------------------------------------------------------
+-- Hypotheken-Cockpit: Tranchen des Kunden im Kundenportal (eigene Angaben
+-- des Kunden, Lesen und Schreiben über customer_plans_own_or_admin).
+-- ---------------------------------------------------------------------
+alter table customer_plans add column if not exists hypotheken jsonb;

@@ -1,4 +1,5 @@
-// Hypotheken-Cockpit: Tranchen, Kennzahlen und Marktvergleich. Reine Logik
+// Hypotheken-Cockpit: Tranchen und Kennzahlen aus den eigenen Angaben des
+// Kunden. Aktuelle Zinsen und Offerten macht HypoCasa, nicht NoviDom. Reine Logik
 // ohne Server- oder Browser-Abhängigkeit, damit Portal, öffentlicher Rechner
 // und der monatliche Bericht dasselbe rechnen.
 
@@ -16,8 +17,6 @@ export type Tranche = {
 };
 
 export type HypothekenDaten = { tranchen: Tranche[]; bericht: boolean; bericht_at?: string | null };
-
-export type Richtzins = { laufzeit: string; zins: number };
 
 const MAX_TRANCHEN = 8;
 
@@ -67,22 +66,12 @@ export function kennzahlen(tranchen: Tranche[], wert: number | null, heute = new
   return { total, zinsJahr, amortJahr, avgZins, belehnung, naechste, zweite };
 }
 
-/** Passender Richtzins bei einer Verlängerung: SARON bleibt SARON, fest wird mit 5 und 10 Jahren verglichen. */
-export function marktvergleich(t: Tranche, zinsen: Richtzins[]) {
-  const find = (l: string) => zinsen.find((z) => z.laufzeit === l)?.zins ?? null;
-  const optionen = (t.art === "saron" ? [["saron", "SARON"]] : [["5", "5 Jahre fest"], ["10", "10 Jahre fest"]])
-    .map(([l, label]) => ({ laufzeit: l, label, zins: find(l) }))
-    .filter((o): o is { laufzeit: string; label: string; zins: number } => o.zins !== null)
-    .map((o) => ({ ...o, differenzJahr: Math.round((t.betrag * (t.zins - o.zins)) / 100) }));
-  return optionen;
-}
-
 const chf = (n: number) => `CHF ${Math.round(n).toLocaleString("de-CH").replace(/,/g, "'")}`;
 const pct = (n: number) => `${n.toFixed(2)} %`;
 const datum = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString("de-CH", { day: "numeric", month: "long", year: "numeric" });
 
 /** Text für den monatlichen Hypotheken-Bericht per Mail. */
-export function berichtZeilen(daten: HypothekenDaten, zinsen: Richtzins[], wert: number | null, heute = new Date()) {
+export function berichtZeilen(daten: HypothekenDaten, wert: number | null, heute = new Date()) {
   const k = kennzahlen(daten.tranchen, wert, heute);
   const zeilen = [
     `Hypothek total: ${chf(k.total)} · Ø Zins ${pct(k.avgZins)}`,
@@ -96,14 +85,9 @@ export function berichtZeilen(daten: HypothekenDaten, zinsen: Richtzins[], wert:
     zeilen.push(
       `${t.bank || "Tranche"} · ${t.art === "saron" ? "SARON" : "fest"} · ${chf(t.betrag)} zu ${pct(t.zins)}${t.ablauf ? ` · Ablauf ${datum(t.ablauf)}${m !== null && m >= 0 ? ` (in ${m} Monaten)` : ""}` : ""}`
     );
-    for (const o of marktvergleich(t, zinsen)) {
-      zeilen.push(
-        `   Heute ${o.label}: ${pct(o.zins)}, ${o.differenzJahr > 0 ? `rund ${chf(o.differenzJahr)} pro Jahr günstiger` : o.differenzJahr < 0 ? `rund ${chf(-o.differenzJahr)} pro Jahr teurer` : "gleich teuer"}`
-      );
-    }
   }
   if (k.naechste && k.naechste.monate <= 18 && k.naechste.monate >= 0) {
-    zeilen.push("", `Ihre nächste Tranche läuft in ${k.naechste.monate} Monaten aus. Jetzt ist ein guter Zeitpunkt für einen Vergleich.`);
+    zeilen.push("", `Ihre nächste Tranche läuft in ${k.naechste.monate} Monaten aus. Jetzt ist ein guter Zeitpunkt, die Verlängerung mit HypoCasa zu vergleichen.`);
   }
   return zeilen;
 }

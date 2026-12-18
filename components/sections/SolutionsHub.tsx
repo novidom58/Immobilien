@@ -1,12 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight } from "lucide-react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/lib/reveal";
-import { CORE_AREAS, areaHref, type AreaId } from "@/components/novidom360/areas";
-import { PuzzleHub } from "@/components/novidom360/PuzzleHub";
+import { areaHref, type AreaId } from "@/components/novidom360/areas";
+import { KeyHub } from "@/components/novidom360/KeyHub";
 import { PartnerHypoCasa } from "@/components/sections/PartnerHypoCasa";
 
 export function SolutionsHub() {
@@ -27,29 +25,8 @@ export function SolutionsHub() {
           </p>
         </div>
 
-        <div className="mt-12">
-          <PuzzleHub onSelect={open} />
-          <p className="mt-6 hidden text-center font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/60 sm:block">
-            Ein Teil wählen, um mehr zu erfahren
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-2 sm:hidden">
-          {CORE_AREAS.map((a) => (
-            <Link
-              key={a.id}
-              href={areaHref(a.id)}
-              className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4 text-left"
-            >
-              <span className="font-mono text-[10px] tracking-[0.2em] text-blueprint">{a.num}</span>
-              <a.icon className="h-5 w-5 shrink-0 text-amber-soft" strokeWidth={1.5} />
-              <span className="min-w-0">
-                <span className="block font-display text-lg font-semibold text-ivory">{a.title}</span>
-                <span className="block text-sm text-ivory-dim">{a.short}</span>
-              </span>
-              <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-amber" />
-            </Link>
-          ))}
+        <div className="mt-14">
+          <KeyHub onSelect={open} />
         </div>
 
         <PartnerHypoCasa className="mt-16 lg:mt-20" />

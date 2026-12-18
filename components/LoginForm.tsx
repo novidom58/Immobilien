@@ -32,7 +32,8 @@ export function LoginForm() {
   const searchParams = useSearchParams();
   const supabase = createClient();
 
-  const [mode, setMode] = useState<Mode>("login");
+  // ?neu=1 öffnet direkt die Registrierung (z.B. aus dem App-Abschnitt der Startseite)
+  const [mode, setMode] = useState<Mode>(() => (searchParams.get("neu") ? "signup" : "login"));
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [firstName, setFirstName] = useState("");

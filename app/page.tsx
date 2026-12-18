@@ -14,6 +14,7 @@ import { getShowcase } from "@/lib/showcase";
 import { buyerCount, RADAR_MIN_KAEUFER } from "@/lib/buyerCount";
 import { ProvisionsRechner } from "@/components/sections/ProvisionsRechner";
 import { Giraffe360Showcase } from "@/components/leistungen/Giraffe360Showcase";
+import { AppSection } from "@/components/sections/AppSection";
 
 export default async function Home() {
   const [showcase, kaeufer] = await Promise.all([getShowcase(), buyerCount()]);
@@ -26,6 +27,7 @@ export default async function Home() {
         <SolutionsHub />
         {kaeufer >= RADAR_MIN_KAEUFER && <BuyerRadar />}
         <FeaturedListings />
+        <AppSection />
         <ProvisionsRechner />
         <Giraffe360Showcase />
         <PropertyValuationLead />

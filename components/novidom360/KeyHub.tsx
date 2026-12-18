@@ -1,145 +1,79 @@
 "use client";
 
-import { useRef, useState, type MouseEvent } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { motion, useInView } from "motion/react";
 import { ArrowRight } from "lucide-react";
 import { CORE_AREAS, areaHref, type AreaId } from "./areas";
 
 /*
- * Der NoviDom-Schlüssel als Auswahl: drei Zacken am Bart, je ein Bereich.
- * Klick: der Schlüssel fährt ins Schloss, dreht sich, in der Tür im Griff
- * geht das Licht an, dann öffnet die Seite.
- *
- * Die Form ist in «Schlüssel-Koordinaten» gezeichnet (Griff oben, Schaft nach
- * unten, Zacken nach rechts) wie im Logo. Auf grossen Bildschirmen wird sie
- * gespiegelt (x und y getauscht): Griff links, Zacken nach unten.
+ * Der Schlüssel aus dem NoviDom-Logo, 1:1 nachgezeichnet (Masse aus
+ * public/brand/novidom-logo.png): Griff mit offener Tür, Schaft, ein Bart.
+ * Der Bart gleitet zum Bereich, den man ansieht. Beim Klick dreht der
+ * Schlüssel wie im Schloss, aus der Tür fällt warmes Licht, dann öffnet die Seite.
  */
 
-const HANDLE_H = 145;
-const SHAFT_X0 = 67;
-const SHAFT_X1 = 100;
-const SHAFT_END = 860;
-const TOOTH_T = 50; // Dicke einer Zacke entlang des Schafts
-const TEETH = [
-  { at: 330, len: 74 },
-  { at: 540, len: 52 },
-  { at: 750, len: 88 },
-];
-const LOCK_Y = 866;
+// Koordinaten wie im Logo (Ursprung oben links am Griff), Einheit = Logo-Pixel
+const KEY_W = 114;
+const KEY_H = 199;
+const KEY_PATH =
+  "M18 0H95.9A18 18 0 0 1 113.9 18V75A18 18 0 0 1 95.9 93H80.4V11.2L30.9 24.8V81.2L65.1 91.5V196.5A2.5 2.5 0 0 1 62.6 199H45.9A2.5 2.5 0 0 1 43.4 196.5V93H18A18 18 0 0 1 0 75V18A18 18 0 0 1 18 0Z";
+const DOOR_PATH = "M30.9 24.8L80.4 11.2V93H65.1V91.5L30.9 81.2Z";
+const SHAFT_RIGHT = 65.1;
+const SHAFT_AXIS = (43.4 + 65.1) / 2;
+const TOOTH_W = 29.3;
+const TOOTH_H = 20.5;
+// Drei Bart-Stellungen am Schaft (im Logo sitzt der Bart bei 152.5)
+const TOOTH_Y = [100, 138, 176];
 
-// Tür im Griff wie im Logo (112×90 auf 180×145 skaliert)
-const HANDLE_PATH =
-  "M22 0H158A22 22 0 0 1 180 22V123A22 22 0 0 1 158 145H22A22 22 0 0 1 0 123V22A22 22 0 0 1 22 0Z" +
-  "M48 39L129 16V145H93L48 129Z";
-const DOOR_PATH = "M48 39L129 16V145H93L48 129Z";
-
-type Phase = "idle" | "insert" | "turn";
-
-function KeyArt({
-  vertical,
-  hovered,
-  chosen,
-  phase,
-  onHover,
-  onPick,
-}: {
-  vertical: boolean;
-  hovered: number | null;
-  chosen: number | null;
-  phase: Phase;
-  onHover: (i: number | null) => void;
-  onPick: (i: number) => void;
-}) {
-  const lit = hovered !== null || chosen !== null;
-  // Bewegung in Schlüssel-Koordinaten: ins Schloss = nach «unten» (+y), drehen = schmal werden (x).
-  const keyTransform =
-    phase === "idle" ? "translateY(0) scaleX(1)" : phase === "insert" ? "translateY(46px) scaleX(1)" : "translateY(46px) scaleX(0.14)";
-
+function KeyArt({ toothY, glow }: { toothY: number; glow: number }) {
   return (
-    <svg
-      viewBox={vertical ? "-20 -20 240 960" : "-20 -20 960 240"}
-      className="h-full w-full overflow-visible"
-      aria-hidden
-    >
+    <svg viewBox={`-2 -2 ${KEY_W + 4} ${KEY_H + 4}`} className="h-full w-full overflow-visible" aria-hidden>
       <defs>
-        <radialGradient id={`door-light-${vertical ? "v" : "h"}`} cx="60%" cy="70%" r="80%">
-          <stop offset="0%" stopColor="#fff3d6" />
-          <stop offset="100%" stopColor="#e9c27e" />
+        <radialGradient id="nd-door-light" cx="55%" cy="62%" r="75%">
+          <stop offset="0%" stopColor="#fff6df" />
+          <stop offset="70%" stopColor="#f3d79f" />
+          <stop offset="100%" stopColor="#e3b56e" />
         </radialGradient>
+        <linearGradient id="nd-key-fill" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#ad8650" />
+          <stop offset="100%" stopColor="#8f6a39" />
+        </linearGradient>
       </defs>
-      <g transform={vertical ? undefined : "matrix(0 1 1 0 0 0)"}>
-        <g
-          style={{
-            transform: keyTransform,
-            transformBox: "fill-box",
-            transformOrigin: "50% 50%",
-            transition: phase === "turn" ? "transform .42s cubic-bezier(.6,0,.3,1)" : "transform .38s cubic-bezier(.3,0,.2,1)",
-          }}
-        >
-          {/* Schatten */}
-          <g transform="translate(5 8)" opacity=".07" fill="#29251b">
-            <path d={HANDLE_PATH} fillRule="evenodd" />
-            <rect x={SHAFT_X0} y={HANDLE_H - 4} width={SHAFT_X1 - SHAFT_X0} height={SHAFT_END - HANDLE_H + 4} />
-          </g>
-          {/* Licht in der Tür */}
-          <path
-            d={DOOR_PATH}
-            fill={`url(#door-light-${vertical ? "v" : "h"})`}
-            style={{ opacity: chosen !== null ? 1 : lit ? 0.75 : 0, transition: "opacity .35s" }}
-          />
-          <path d={HANDLE_PATH} fillRule="evenodd" fill="#8f6a39" />
-          <rect x={SHAFT_X0} y={HANDLE_H - 4} width={SHAFT_X1 - SHAFT_X0} height={SHAFT_END - HANDLE_H + 4} fill="#8f6a39" />
-          {TEETH.map((t, i) => {
-            const active = hovered === i || chosen === i;
-            return (
-              <g key={i}>
-                <rect
-                  x={SHAFT_X1 - 2}
-                  y={t.at}
-                  width={t.len + 2}
-                  height={TOOTH_T}
-                  rx={4}
-                  fill={active ? "#a57e47" : "#8f6a39"}
-                  style={{
-                    transform: active ? "scaleX(1.22)" : "scaleX(1)",
-                    transformBox: "fill-box",
-                    transformOrigin: "0% 50%",
-                    transition: "transform .3s cubic-bezier(.2,.8,.2,1), fill .3s",
-                  }}
-                />
-                {/* grosse, unsichtbare Klickfläche um die Zacke */}
-                <rect
-                  x={SHAFT_X0 - 10}
-                  y={t.at - 40}
-                  width={t.len + 80}
-                  height={TOOTH_T + 80}
-                  fill="transparent"
-                  className="cursor-pointer"
-                  onPointerEnter={() => onHover(i)}
-                  onPointerLeave={() => onHover(null)}
-                  onClick={() => onPick(i)}
-                />
-              </g>
-            );
-          })}
-        </g>
-        {/* Schloss am Ende des Schafts */}
-        <g>
-          <rect x={22} y={LOCK_Y} width={136} height={58} rx={14} fill="#1f1d1a" />
-          <rect x={22} y={LOCK_Y} width={136} height={58} rx={14} fill="none" stroke="#a57e47" strokeOpacity={phase === "idle" ? 0.35 : 1} strokeWidth={3} style={{ transition: "stroke-opacity .3s" }} />
-          <circle cx={83.5} cy={LOCK_Y + 22} r={9} fill={phase === "turn" ? "#e9c27e" : "#3a362f"} style={{ transition: "fill .3s" }} />
-          <rect x={79} y={LOCK_Y + 26} width={9} height={18} rx={2} fill={phase === "turn" ? "#e9c27e" : "#3a362f"} style={{ transition: "fill .3s" }} />
-        </g>
-      </g>
+      {/* Licht in der Tür */}
+      <path d={DOOR_PATH} fill="url(#nd-door-light)" style={{ opacity: glow, transition: "opacity .45s" }} />
+      <path d={KEY_PATH} fill="url(#nd-key-fill)" />
+      <motion.rect
+        x={SHAFT_RIGHT - 0.6}
+        width={TOOTH_W + 0.6}
+        height={TOOTH_H}
+        rx={0.8}
+        fill="url(#nd-key-fill)"
+        initial={false}
+        animate={{ y: toothY }}
+        transition={{ type: "spring", stiffness: 260, damping: 22 }}
+      />
     </svg>
   );
 }
 
 export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrapRef, { amount: 0.45 });
   const [hovered, setHovered] = useState<number | null>(null);
+  const [auto, setAuto] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
-  const [phase, setPhase] = useState<Phase>("idle");
   const busy = useRef(false);
+
+  // Solange niemand wählt, wandert der Bart langsam durch die drei Bereiche.
+  useEffect(() => {
+    if (!inView || hovered !== null || chosen !== null) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = window.setInterval(() => setAuto((a) => (a + 1) % TOOTH_Y.length), 2400);
+    return () => window.clearInterval(id);
+  }, [inView, hovered, chosen]);
+
+  const active = chosen ?? hovered ?? auto;
+  const engaged = chosen !== null || hovered !== null;
 
   function pick(i: number) {
     if (busy.current) return;
@@ -150,9 +84,12 @@ export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
     }
     busy.current = true;
     setChosen(i);
-    setPhase("insert");
-    window.setTimeout(() => setPhase("turn"), 380);
-    window.setTimeout(() => onSelect(id), 980);
+    window.setTimeout(() => onSelect(id), 950);
+    // Falls die Seite nicht wechselt (z.B. sehr langsames Netz), Licht nach einer Weile wieder ausblenden
+    window.setTimeout(() => {
+      busy.current = false;
+      setChosen(null);
+    }, 5000);
   }
 
   function onLink(e: MouseEvent<HTMLAnchorElement>, i: number) {
@@ -161,91 +98,111 @@ export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
     pick(i);
   }
 
-  const label = (i: number, layout: "h" | "v") => {
-    const a = CORE_AREAS[i];
-    const active = hovered === i || chosen === i;
-    return (
-      <a
-        key={a.id}
-        href={areaHref(a.id)}
-        onClick={(e) => onLink(e, i)}
-        onPointerEnter={() => setHovered(i)}
-        onPointerLeave={() => setHovered(null)}
-        onFocus={() => setHovered(i)}
-        onBlur={() => setHovered(null)}
-        className={`group flex rounded-2xl border bg-white transition-all duration-300 ${
-          active ? "border-amber shadow-[0_16px_40px_-18px_rgba(143,106,57,0.55)]" : "border-line"
-        } ${layout === "h" ? "w-[196px] flex-col items-center px-4 py-4 text-center" : "w-full items-center gap-3 px-3.5 py-3 text-left"}`}
-      >
-        <span className={`flex shrink-0 items-center justify-center rounded-full border transition-colors ${active ? "border-amber bg-amber/10 text-amber" : "border-line text-amber-soft"} ${layout === "h" ? "h-10 w-10" : "h-9 w-9"}`}>
-          <a.icon className="h-[18px] w-[18px]" strokeWidth={1.5} />
-        </span>
-        <span className={layout === "h" ? "mt-2" : "min-w-0 flex-1"}>
-          <span className="block font-mono text-[10px] tracking-[0.2em] text-blueprint">{a.num}</span>
-          <span className="block font-display text-lg font-semibold leading-tight text-ivory">{a.title}</span>
-          {layout === "h" && <span className="mt-0.5 block text-[13px] leading-snug text-ivory-dim">{a.short}</span>}
-        </span>
-        {layout === "v" && <ArrowRight className={`h-4 w-4 shrink-0 transition-colors ${active ? "text-amber" : "text-ivory-dim/50"}`} />}
-      </a>
-    );
-  };
-
-  const status = chosen !== null ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Wählen Sie Ihren Schlüssel";
+  const turning = chosen !== null;
 
   return (
-    <div>
-      {/* Computer: Schlüssel liegt quer, Zacken zeigen nach unten, Karten darunter */}
+    <div ref={wrapRef} className="relative mx-auto w-full max-w-[720px] [--s:1.4] sm:[--s:2.2] lg:[--s:2.75]">
+      {/* Licht aus der Tür, das beim Öffnen den Bereich füllt */}
       <motion.div
-        initial={{ opacity: 0, x: -80 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, amount: 0.4 }}
-        transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-        className="relative mx-auto hidden max-w-[1040px] md:block"
-      >
-        <div className="aspect-[960/240]">
-          <KeyArt vertical={false} hovered={hovered} chosen={chosen} phase={phase} onHover={setHovered} onPick={pick} />
-        </div>
-        <div className="relative h-[176px]">
-          {TEETH.map((t, i) => (
-            <div
-              key={i}
-              className="absolute top-2 -translate-x-1/2"
-              style={{ left: `${((t.at + TOOTH_T / 2 + 20) / 960) * 100}%` }}
-            >
-              {label(i, "h")}
-            </div>
-          ))}
-        </div>
-      </motion.div>
+        aria-hidden
+        className="pointer-events-none absolute z-20 h-24 w-24 rounded-full bg-[radial-gradient(circle,#fff6df_0%,#f3d79f_45%,rgba(243,215,159,0)_72%)]"
+        style={{ left: "calc(57px * var(--s) - 48px)", top: "calc(54px * var(--s) - 48px)" }}
+        initial={false}
+        animate={turning ? { scale: 22, opacity: [0, 1, 1] } : { scale: 0.2, opacity: 0 }}
+        transition={turning ? { delay: 0.32, duration: 0.65, ease: [0.4, 0, 0.2, 1] } : { duration: 0.3 }}
+      />
 
-      {/* Handy: Schlüssel steht senkrecht, grosse Tasten rechts neben den Zacken */}
-      <motion.div
-        initial={{ opacity: 0, y: -40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="relative mx-auto flex max-w-md gap-2 md:hidden"
-      >
-        <div className="w-[112px] shrink-0">
-          <div className="aspect-[240/960]">
-            <KeyArt vertical hovered={hovered} chosen={chosen} phase={phase} onHover={setHovered} onPick={pick} />
+      <div className="relative" style={{ height: `calc(${KEY_H + 4}px * var(--s))` }}>
+        {/* Der Schlüssel: aussen Einblenden beim Scrollen, innen Drehen im Schloss */}
+        <motion.div
+          className="absolute left-0 top-0"
+          initial={{ opacity: 0, y: 40 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
+        >
+        <motion.div
+          style={{
+            width: `calc(${KEY_W + 4}px * var(--s))`,
+            height: `calc(${KEY_H + 4}px * var(--s))`,
+            transformOrigin: `${((SHAFT_AXIS + 2) / (KEY_W + 4)) * 100}% 50%`,
+            transformPerspective: 900,
+            filter: "drop-shadow(0 18px 26px rgba(41,37,27,0.22))",
+          }}
+          initial={false}
+          animate={turning ? { y: [0, 14, 14], rotateY: [0, 0, 78] } : { y: 0, rotateY: 0 }}
+          transition={turning ? { duration: 0.6, times: [0, 0.35, 1], ease: "easeInOut" } : { duration: 0.3 }}
+        >
+          <KeyArt toothY={TOOTH_Y[active]} glow={turning ? 1 : engaged ? 0.85 : 0.35} />
+        </motion.div>
+        </motion.div>
+
+        {/* Verbindung vom Bart zur Karte */}
+        <motion.div
+          aria-hidden
+          className="absolute h-px border-t border-dashed border-amber/70"
+          style={{
+            left: `calc(${SHAFT_RIGHT + TOOTH_W + 2 + 4}px * var(--s))`,
+            width: `calc(18px * var(--s))`,
+          }}
+          initial={false}
+          animate={{ top: `calc(${TOOTH_Y[active] + TOOTH_H / 2 + 2}px * var(--s))` }}
+          transition={{ type: "spring", stiffness: 260, damping: 22 }}
+        />
+
+        {/* Karten auf Höhe der drei Bart-Stellungen */}
+        {CORE_AREAS.map((a, i) => {
+          const on = active === i;
+          return (
+            <a
+              key={a.id}
+              href={areaHref(a.id)}
+              onClick={(e) => onLink(e, i)}
+              onPointerEnter={() => setHovered(i)}
+              onPointerLeave={() => setHovered(null)}
+              onFocus={() => setHovered(i)}
+              onBlur={() => setHovered(null)}
+              className={`group absolute right-0 flex -translate-y-1/2 items-center gap-2.5 rounded-2xl border bg-white px-2.5 py-1.5 transition-[border-color,box-shadow,transform] duration-300 sm:px-4 sm:py-3 ${
+                on
+                  ? `border-amber shadow-[0_16px_40px_-18px_rgba(143,106,57,0.6)] ${engaged ? "sm:translate-x-1" : ""}`
+                  : "border-line"
+              }`}
+              style={{
+                top: `calc(${TOOTH_Y[i] + TOOTH_H / 2 + 2}px * var(--s))`,
+                left: `calc(${SHAFT_RIGHT + TOOTH_W + 2 + 24}px * var(--s))`,
+              }}
+            >
+              <span
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-10 sm:w-10 ${
+                  on ? "border-amber bg-amber/10 text-amber" : "border-line text-amber-soft"
+                }`}
+              >
+                <a.icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" strokeWidth={1.5} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-display text-base font-semibold leading-tight text-ivory sm:text-lg">{a.title}</span>
+                <span className="hidden text-[13px] leading-snug text-ivory-dim sm:block">{a.short}</span>
+              </span>
+              <ArrowRight className={`h-4 w-4 shrink-0 transition-all ${on ? "translate-x-0.5 text-amber" : "text-ivory-dim/40"}`} />
+            </a>
+          );
+        })}
+
+        {/* Hinweis neben dem Griff */}
+        <div
+          className="absolute right-0 hidden font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70 sm:block"
+          style={{ top: `calc(36px * var(--s))`, left: `calc(${KEY_W + 4 + 24}px * var(--s))` }}
+          aria-live="polite"
+        >
+          {turning ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Wählen Sie Ihren Schlüssel"}
+          <div className="mt-2 font-sans text-sm normal-case tracking-normal text-ivory-dim">
+            Der Bart zeigt auf Ihren Weg. Ein Klick, und die Tür geht auf.
           </div>
         </div>
-        <div className="relative flex-1">
-          {TEETH.map((t, i) => (
-            <div
-              key={i}
-              className="absolute inset-x-0 -translate-y-1/2"
-              style={{ top: `${((t.at + TOOTH_T / 2 + 20) / 960) * 100}%` }}
-            >
-              {label(i, "v")}
-            </div>
-          ))}
-        </div>
-      </motion.div>
+      </div>
 
-      <p aria-live="polite" className="mt-4 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70">
-        {status}
+      <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70 sm:hidden" aria-live="polite">
+        {turning ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Wählen Sie Ihren Schlüssel"}
       </p>
     </div>
   );

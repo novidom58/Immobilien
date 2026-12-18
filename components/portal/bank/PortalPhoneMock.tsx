@@ -1,4 +1,4 @@
-import { CalendarCheck, Eye, FileDown, Home, LayoutGrid, MoreHorizontal, Scan, Search, Sofa, Users } from "lucide-react";
+import { CalendarCheck, Eye, FileDown, Heart, Home, LayoutGrid, MoreHorizontal, Scan, Search, Sofa, Users } from "lucide-react";
 import { DotRow, MainCard } from "@/components/portal/bank/Bank";
 import { Logo } from "@/components/ui/Logo";
 
@@ -13,7 +13,7 @@ const NAV = [
   { id: "mehr", label: "Mehr", icon: MoreHorizontal },
 ] as const;
 
-function Phone({ title, active, children, className = "" }: { title: string; active: (typeof NAV)[number]["id"]; children: React.ReactNode; className?: string }) {
+export function Phone({ title, active, children, className = "", initials = "AM" }: { title: string; active: (typeof NAV)[number]["id"]; children: React.ReactNode; className?: string; initials?: string }) {
   return (
     <div className={`w-[260px] shrink-0 self-start rounded-[44px] bg-[#16181b] p-[9px] shadow-[0_40px_80px_-30px_rgba(15,23,42,0.45)] ${className}`}>
       <div className="relative flex h-[560px] flex-col overflow-hidden rounded-[36px] bg-ink text-ivory">
@@ -26,7 +26,7 @@ function Phone({ title, active, children, className = "" }: { title: string; act
         <div className="flex-1 overflow-hidden px-4 pt-4">
           <div className="flex items-center justify-between">
             <Logo className="h-5 w-auto" />
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-[10px] font-semibold">AM</span>
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-line bg-white text-[10px] font-semibold">{initials}</span>
           </div>
           <div className="mt-3 flex items-center gap-2 font-mono text-[8px] uppercase tracking-[0.28em] text-blueprint">
             <span className="h-px w-4 bg-blueprint/60" aria-hidden />
@@ -101,6 +101,56 @@ export function PortalPhoneMock() {
             </li>
           ))}
         </ul>
+      </Phone>
+    </div>
+  );
+}
+
+// Beispielobjekte für die Käufer-Ansicht (Platzhalter, keine echten Inserate)
+const BUYER_OBJECTS = [
+  { title: "4.5-Zimmer-Wohnung", place: "Riehen", price: "CHF 1'190'000", tone: "from-[#c9b291] to-[#8f6a39]", neu: true },
+  { title: "Reihenhaus mit Garten", place: "Allschwil", price: "CHF 1'350'000", tone: "from-[#a9b7a3] to-[#5f6f57]", neu: true },
+  { title: "3.5-Zimmer-Wohnung", place: "Zug", price: "CHF 1'480'000", tone: "from-[#b8c2cc] to-[#5f6b78]", neu: false },
+];
+
+/** Zwei Handys mit Beispielzahlen: so sieht das Kundenportal für Käufer aus. */
+export function BuyerPhoneMock() {
+  return (
+    <div className="relative mx-auto flex max-w-[560px] justify-center" aria-label="Beispielansicht des Kundenportals für Käufer">
+      <span className="absolute -top-8 right-0 rounded-full bg-white/80 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-ivory-dim">
+        Beispielansicht
+      </span>
+
+      <Phone title="Hallo Marco" active="uebersicht" initials="MK" className="relative z-10">
+        <MainCard label="Mein Suchprofil · Allschwil" value="3 neue Objekte" sub="passen zu Ihrem Suchprofil" />
+        <div className="mt-2 grid gap-1.5">
+          <DotRow title="Merkliste" sub="5 Objekte gemerkt" dot="gold" />
+          <DotRow title="Besichtigung" sub="Samstag, 10.30 Uhr · Riehen" dot="green" />
+          <DotRow title="Finanzierungs-Pass" sub="Mit HypoCasa prüfen" dot="none" />
+          <DotRow title="Grundriss-Planer" sub="Möbel probestellen" dot="none" />
+        </div>
+      </Phone>
+
+      <Phone title="Für Sie gefunden" active="kaufen" initials="MK" className="-ml-5 mt-14 hidden sm:block">
+        <div className="grid gap-2">
+          {BUYER_OBJECTS.map((o) => (
+            <div key={o.title + o.place} className="overflow-hidden rounded-xl border border-line bg-white">
+              <div className={`relative h-[62px] bg-gradient-to-br ${o.tone}`}>
+                {o.neu && (
+                  <span className="absolute left-2 top-2 rounded-full bg-white/90 px-2 py-0.5 font-mono text-[8px] uppercase tracking-[0.15em] text-ivory">Neu</span>
+                )}
+                <Heart className="absolute right-2 top-2 h-3.5 w-3.5 text-white" strokeWidth={2} />
+              </div>
+              <div className="px-2.5 py-2">
+                <div className="text-[11px] font-semibold leading-tight">{o.title}</div>
+                <div className="flex justify-between text-[10px] text-ivory-dim">
+                  <span>{o.place}</span>
+                  <span className="font-semibold text-ivory">{o.price}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
       </Phone>
     </div>
   );

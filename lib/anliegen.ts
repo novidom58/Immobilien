@@ -5,7 +5,7 @@ export const ANLIEGEN = ["verkaufen", "kaufen", "finanzieren", "umbauen", "versi
 export type Anliegen = (typeof ANLIEGEN)[number];
 
 /** Die Auswahl im allgemeinen Formular; Spezialfälle wie «trennung» nur auf ihrer eigenen Seite. */
-export const ANLIEGEN_CHOICES: Anliegen[] = ["verkaufen", "kaufen", "finanzieren", "umbauen", "versichern"];
+export const ANLIEGEN_CHOICES: Anliegen[] = ["verkaufen", "kaufen", "umbauen", "finanzieren", "versichern"];
 
 export const ANLIEGEN_CONFIG: Record<
   Anliegen,

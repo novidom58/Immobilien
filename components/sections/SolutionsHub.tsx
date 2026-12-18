@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/lib/reveal";
-import { AREAS, areaHref, type AreaId } from "@/components/novidom360/areas";
+import { CORE_AREAS, areaHref, type AreaId } from "@/components/novidom360/areas";
 import { PuzzleHub } from "@/components/novidom360/PuzzleHub";
+import { PartnerHypoCasa } from "@/components/sections/PartnerHypoCasa";
 
 export function SolutionsHub() {
   const router = useRouter();
@@ -18,10 +20,10 @@ export function SolutionsHub() {
         <div className="flex flex-col items-center text-center">
           <SectionLabel>Ein Ansprechpartner</SectionLabel>
           <h2 className="mt-6 max-w-3xl text-balance font-display text-3xl font-semibold leading-tight text-ivory lg:text-5xl">
-            Eine Immobilie. <span className="text-amber-soft">Fünf Lösungen.</span>
+            Verkaufen, kaufen, umbauen. <span className="text-amber-soft">Alles aus einer Hand.</span>
           </h2>
           <p className="mt-4 max-w-xl text-balance text-lg text-ivory-dim">
-            Wählen Sie, wo Sie gerade stehen. Wir verbinden den Rest.
+            Wählen Sie, wo Sie gerade stehen. Der Schlüssel öffnet Ihnen den Weg.
           </p>
         </div>
 
@@ -32,24 +34,29 @@ export function SolutionsHub() {
           </p>
         </div>
 
-        <div className="mt-8 grid gap-2 sm:hidden">
-          {AREAS.map((a) => (
+        <div className="mt-10 grid gap-2 sm:hidden">
+          {CORE_AREAS.map((a) => (
             <Link
               key={a.id}
               href={areaHref(a.id)}
-              className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-left"
+              className="flex items-center gap-3 rounded-xl border border-line bg-white px-4 py-4 text-left"
             >
               <span className="font-mono text-[10px] tracking-[0.2em] text-blueprint">{a.num}</span>
-              <a.icon className="h-4 w-4 text-amber-soft" strokeWidth={1.5} />
-              <span className="font-display font-semibold text-ivory">{a.title}</span>
-              <span className="ml-auto text-amber">→</span>
+              <a.icon className="h-5 w-5 shrink-0 text-amber-soft" strokeWidth={1.5} />
+              <span className="min-w-0">
+                <span className="block font-display text-lg font-semibold text-ivory">{a.title}</span>
+                <span className="block text-sm text-ivory-dim">{a.short}</span>
+              </span>
+              <ArrowRight className="ml-auto h-4 w-4 shrink-0 text-amber" />
             </Link>
           ))}
         </div>
 
+        <PartnerHypoCasa className="mt-16 lg:mt-20" />
+
         <Reveal className="mt-24 text-center">
           <h3 className="mx-auto max-w-3xl text-balance font-display text-2xl font-semibold leading-tight text-ivory lg:text-4xl">
-            Warum fünf Ansprechpartner, wenn <span className="text-amber-soft">einer alles verbinden kann?</span>
+            Warum mehrere Ansprechpartner, wenn <span className="text-amber-soft">einer alles verbinden kann?</span>
           </h3>
           <div className="mt-7 flex flex-wrap items-center justify-center gap-3 font-mono text-xs text-ivory">
             <span>«Ich möchte meine Immobilie verkaufen»</span>
@@ -58,7 +65,6 @@ export function SolutionsHub() {
           </div>
         </Reveal>
       </div>
-
     </section>
   );
 }

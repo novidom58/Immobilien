@@ -2,16 +2,15 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Coins, Hammer, Home, KeyRound, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowRight, Hammer, Home, KeyRound, MapPin } from "lucide-react";
 
 // Einstieg über das Anliegen statt zwei Buttons.
-// Oben das Bewertungsfeld (bringt Verkäufer-Leads), darunter fünf Kacheln.
+// Oben das Bewertungsfeld (bringt Verkäufer-Leads), darunter die drei
+// Kernbereiche. Finanzieren und Versichern laufen über unseren Partner HypoCasa.
 
 const TILES = [
   { icon: Home, title: "Verkaufen", text: "Bewertung bis Notar", href: "/leistungen/verkaufen" },
   { icon: KeyRound, title: "Kaufen", text: "Objekte und Suchprofil", href: "/immobilien" },
-  { icon: Coins, title: "Finanzieren", text: "Neu, Verlängerung, Umbau", href: "/leistungen/finanzieren" },
-  { icon: ShieldCheck, title: "Versichern", text: "Policen-Check, privat und KMU", href: "/leistungen/versichern" },
   { icon: Hammer, title: "Umbauen", text: "Planen, rechnen, umsetzen", href: "/leistungen/umbauen" },
 ];
 
@@ -65,12 +64,12 @@ export function HeroEntry() {
     <div className="mx-auto mt-9 max-w-3xl">
       <ValuationField />
 
-      <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="mt-6 grid grid-cols-3 gap-2">
         {TILES.map((t) => (
           <Link
             key={t.title}
             href={t.href}
-            className="group flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-3 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-amber/50 hover:bg-ink-2 last:col-span-2 sm:last:col-span-1"
+            className="group flex flex-col items-center gap-2 rounded-2xl border border-line bg-white px-2 py-4 text-center transition-all hover:-translate-y-0.5 hover:border-amber/50 hover:bg-ink-2 sm:px-3"
           >
             <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-amber transition-colors group-hover:border-amber">
               <t.icon className="h-5 w-5" strokeWidth={1.5} />
@@ -80,6 +79,12 @@ export function HeroEntry() {
           </Link>
         ))}
       </div>
+      <p className="mt-4 text-sm text-ivory-dim">
+        Finanzieren und Versichern mit unserem Partner{" "}
+        <Link href="/#partner" className="font-semibold text-ivory underline decoration-[#c0392b]/40 underline-offset-4 hover:text-[#c0392b]">
+          HypoCasa
+        </Link>
+      </p>
     </div>
   );
 }

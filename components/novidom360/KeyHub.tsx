@@ -25,7 +25,13 @@ const TOOTH_H = 20.5;
 // Drei Bart-Stellungen am Schaft (im Logo sitzt der Bart bei 152.5)
 const TOOTH_Y = [100, 138, 176];
 
-function KeyArt({ toothY, glow }: { toothY: number; glow: number }) {
+type Draw = "off" | "wait" | "run";
+
+function KeyArt({ toothY, glow, draw = "off" }: { toothY: number; glow: number; draw?: Draw }) {
+  // Goldlinie: Kontur zeichnet sich zuerst, danach füllt sich der Schlüssel
+  const drawing = draw !== "off";
+  const run = draw === "run";
+  const fillAnim = drawing ? { initial: { opacity: 0 }, animate: { opacity: run ? 1 : 0 }, transition: { delay: run ? 1.7 : 0, duration: 0.8 } } : {};
   return (
     <svg viewBox={`-2 -2 ${KEY_W + 4} ${KEY_H + 4}`} className="h-full w-full overflow-visible" aria-hidden>
       <defs>
@@ -40,25 +46,53 @@ function KeyArt({ toothY, glow }: { toothY: number; glow: number }) {
         </linearGradient>
       </defs>
       {/* Licht in der Tür */}
-      <path d={DOOR_PATH} fill="url(#nd-door-light)" style={{ opacity: glow, transition: "opacity .45s" }} />
-      <path d={KEY_PATH} fill="url(#nd-key-fill)" />
+      <path d={DOOR_PATH} fill="url(#nd-door-light)" style={{ opacity: drawing && !run ? 0 : glow, transition: `opacity .45s ${drawing ? "2.2s" : "0s"}` }} />
+      <motion.path d={KEY_PATH} fill="url(#nd-key-fill)" {...fillAnim} />
+      {drawing && (
+        <>
+          <motion.path
+            d={KEY_PATH}
+            fill="none"
+            stroke="#c9a063"
+            strokeWidth={1.1}
+            strokeLinejoin="round"
+            initial={{ pathLength: 0, opacity: 1 }}
+            animate={run ? { pathLength: 1, opacity: [1, 1, 0] } : { pathLength: 0 }}
+            transition={{ pathLength: { duration: 1.9, ease: "easeInOut" }, opacity: { duration: 3, times: [0, 0.8, 1] } }}
+          />
+          <motion.rect
+            x={SHAFT_RIGHT}
+            y={TOOTH_Y[0]}
+            width={TOOTH_W}
+            height={TOOTH_H}
+            fill="none"
+            stroke="#c9a063"
+            strokeWidth={1.1}
+            initial={{ pathLength: 0, opacity: 1 }}
+            animate={run ? { pathLength: 1, opacity: [1, 1, 0] } : { pathLength: 0 }}
+            transition={{ pathLength: { delay: 1.2, duration: 0.6 }, opacity: { duration: 3, times: [0, 0.8, 1] } }}
+          />
+        </>
+      )}
       <motion.rect
         x={SHAFT_RIGHT - 0.6}
         width={TOOTH_W + 0.6}
         height={TOOTH_H}
         rx={0.8}
         fill="url(#nd-key-fill)"
-        initial={false}
-        animate={{ y: toothY }}
+        initial={drawing ? { opacity: 0, y: toothY } : false}
+        animate={drawing ? { y: toothY, opacity: run ? 1 : 0 } : { y: toothY }}
         transition={{ type: "spring", stiffness: 260, damping: 22 }}
       />
     </svg>
   );
 }
 
-export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
+export function KeyHub({ onSelect, drawIntro = false }: { onSelect: (id: AreaId) => void; drawIntro?: boolean }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const inView = useInView(wrapRef, { amount: 0.45 });
+  const seen = useInView(wrapRef, { amount: 0.45, once: true });
+  const draw: Draw = drawIntro ? (seen ? "run" : "wait") : "off";
   const [hovered, setHovered] = useState<number | null>(null);
   const [auto, setAuto] = useState(0);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -67,10 +101,11 @@ export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
   // Solange niemand wählt, wandert der Bart langsam durch die drei Bereiche.
   useEffect(() => {
     if (!inView || hovered !== null || chosen !== null) return;
+    if (drawIntro && !seen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setInterval(() => setAuto((a) => (a + 1) % TOOTH_Y.length), 2400);
     return () => window.clearInterval(id);
-  }, [inView, hovered, chosen]);
+  }, [inView, hovered, chosen, drawIntro, seen]);
 
   const active = chosen ?? hovered ?? auto;
   const engaged = chosen !== null || hovered !== null;
@@ -116,7 +151,7 @@ export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
         {/* Der Schlüssel: aussen Einblenden beim Scrollen, innen Drehen im Schloss */}
         <motion.div
           className="absolute left-0 top-0"
-          initial={{ opacity: 0, y: 40 }}
+          initial={drawIntro ? false : { opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.3 }}
           transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
@@ -133,7 +168,7 @@ export function KeyHub({ onSelect }: { onSelect: (id: AreaId) => void }) {
           animate={turning ? { y: [0, 14, 14], rotateY: [0, 0, 78] } : { y: 0, rotateY: 0 }}
           transition={turning ? { duration: 0.6, times: [0, 0.35, 1], ease: "easeInOut" } : { duration: 0.3 }}
         >
-          <KeyArt toothY={TOOTH_Y[active]} glow={turning ? 1 : engaged ? 0.85 : 0.35} />
+          <KeyArt toothY={TOOTH_Y[active]} glow={turning ? 1 : engaged ? 0.85 : 0.35} draw={draw} />
         </motion.div>
         </motion.div>
 

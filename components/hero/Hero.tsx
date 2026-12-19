@@ -7,6 +7,7 @@ import { HeroKeyUnlock } from "./HeroKeyUnlock";
 import { LOADER_DURATION_MS } from "@/components/Loader";
 import { HeroShowcase, type ShowcaseItem } from "./HeroShowcase";
 import { HeroEntry } from "./HeroEntry";
+import { ProvisionStar } from "./ProvisionStar";
 
 // Die Provision steht im Band über dem Bild, hier die anderen Versprechen.
 const TRUST = [
@@ -35,6 +36,11 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
     <section id="top" className="relative overflow-hidden bg-ink">
       {showIntro && <HeroKeyUnlock start={introStart} onDone={() => setShowIntro(false)} />}
 
+      {/* Stern wie auf Türhänger und Visitenkarten, oben rechts */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-10 mx-auto max-w-7xl">
+        <ProvisionStar className="pointer-events-auto absolute right-2 top-[66px] h-[78px] w-[78px] sm:right-6 sm:top-24 sm:h-[124px] sm:w-[124px] lg:right-10 lg:top-28 lg:h-[150px] lg:w-[150px]" />
+      </div>
+
       <div className="relative mx-auto max-w-5xl px-6 pb-14 pt-36 text-center lg:pt-44">
         <HeroHeadline text="Ihr Zuhause verdient" accent="den besten Preis." />
 
@@ -44,7 +50,7 @@ export function Hero({ showcase = [] }: { showcase?: ShowcaseItem[] }) {
           transition={{ duration: 0.8, delay: 0.7 }}
           className="mx-auto mt-7 max-w-2xl text-balance text-lg leading-relaxed text-ivory-dim lg:text-xl"
         >
-          Verkaufen und kaufen, finanzieren, absichern und umbauen. Persönlich begleitet, aus einer Hand, zu fairen Kosten.
+          Verkaufen, kaufen und umbauen. Persönlich begleitet, aus einer Hand, zu fairen Kosten.
         </motion.p>
 
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.9 }}>

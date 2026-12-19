@@ -11,9 +11,8 @@ import { Logo } from "@/components/ui/Logo";
 const links = [
   { href: "/leistungen/verkaufen", label: "Verkaufen" },
   { href: "/leistungen/kaufen", label: "Kaufen" },
-  { href: "/leistungen/finanzieren", label: "Finanzieren" },
-  { href: "/leistungen/versichern", label: "Versichern" },
   { href: "/leistungen/umbauen", label: "Umbauen" },
+  { href: "/#partner", label: "Partner HypoCasa" },
   { href: "/#ueber-uns", label: "Über uns" },
 ];
 

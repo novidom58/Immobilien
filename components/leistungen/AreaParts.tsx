@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Mail, Phone, Plus } from "lucide-react";
-import { AREAS, areaHref, type AreaId } from "@/components/novidom360/areas";
+import { CORE_AREAS, PARTNER_AREAS, areaHref, type AreaId } from "@/components/novidom360/areas";
 import { AreaPanel } from "@/components/novidom360/AreaPanels";
 import type { AreaContact } from "@/components/novidom360/areaContent";
 
@@ -91,17 +91,18 @@ export function AreaFaq({ items }: { items: { q: string; a: string }[] }) {
   );
 }
 
-/** Die anderen drei Bereiche als Weiterführung, damit der 360°-Gedanke erhalten bleibt. */
+/** Drei weitere Bereiche als Weiterführung: zuerst unsere Kernbereiche, dann das Partnerangebot. */
 export function OtherAreas({ current }: { current: AreaId }) {
+  const others = [...CORE_AREAS, ...PARTNER_AREAS].filter((a) => a.id !== current).slice(0, 3);
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      {AREAS.filter((a) => a.id !== current).map((a) => (
+      {others.map((a) => (
         <Link
           key={a.id}
           href={areaHref(a.id)}
           className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-colors hover:border-amber"
         >
-          <span className="font-mono text-[11px] tracking-[0.2em] text-amber">{a.num}</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-amber">{a.partner ? "Partner HypoCasa" : a.num}</span>
           <a.icon className="mt-4 h-6 w-6 text-amber" strokeWidth={1.5} />
           <span className="mt-4 font-display text-xl text-ivory">{a.title}</span>
           <span className="mt-1 text-sm text-ivory-dim">{a.short}</span>

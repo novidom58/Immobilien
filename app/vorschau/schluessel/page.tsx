@@ -48,7 +48,7 @@ export default function KeyPreviewPage() {
           <KeyRing />
         </section>
 
-        <Label n={4} title="Messing in 3D" text="Der Logo-Schlüssel als glänzendes Messing-Objekt, das sich dreht und der Maus folgt. Echtes 3D im Browser." />
+        <Label n={4} title="Messing in 3D mit Goldlinie" text="Der Logo-Schlüssel zeichnet sich als Goldlinie, wird zum glänzenden Messing-Schlüssel, dreht sich und folgt der Maus. Echtes 3D im Browser." />
         <section className="bg-ink-2 px-6 py-16">
           <BrassKeyLazy />
         </section>

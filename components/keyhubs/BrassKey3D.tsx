@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { motion, useInView } from "motion/react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SVGLoader } from "three/examples/jsm/loaders/SVGLoader.js";
@@ -8,12 +9,25 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { AreaCard, CORE_AREAS, DOOR_PATH, KEY_H, KEY_PATH, LightFlare, SHAFT_AXIS, TOOTH, useAreaPick } from "./shared";
 
 /*
- * Variante 4 · Messing-Schlüssel in 3D: der Logo-Schlüssel als glänzendes
- * Messing-Objekt (WebGL, kein KI-Bild). Er dreht sich sanft und folgt der
+ * Variante 4 · Messing-Schlüssel in 3D mit Goldlinie: zuerst zeichnet sich
+ * der Logo-Schlüssel als feine Goldlinie, dann entsteht daraus der glänzende
+ * Messing-Schlüssel (WebGL, kein KI-Bild). Er dreht sich sanft und folgt der
  * Maus; der Bart gleitet zum gewählten Bereich, beim Klick dreht er im Schloss.
  */
 
 const TOOTH_Y = [100, 138, 176];
+// Zeitplan der Einleitung (Sekunden ab Start)
+const DRAW_S = 1.9; // Goldlinie zeichnet sich
+const REVEAL_AT = 1.55; // Messing beginnt zu erscheinen
+const REVEAL_S = 0.9;
+const LIVE_AT = 2.5; // ab hier dreht er sich und folgt der Maus
+const LIVE_S = 1.4;
+// Kamera: Abstand und Blickwinkel, daraus die Grösse der Goldlinie über dem 3D-Bild
+const CAM_Z = 470;
+const FOV = 34;
+const FRONT_Z = 7.2;
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const ease = (v: number) => 1 - Math.pow(1 - v, 3);
 
 function shapesFrom(d: string) {
   const data = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`);
@@ -36,7 +50,17 @@ function Env() {
   return null;
 }
 
-function Key({ toothIndex, turning, pointer }: { toothIndex: number; turning: boolean; pointer: React.RefObject<{ x: number; y: number }> }) {
+function Key({
+  toothIndex,
+  turning,
+  pointer,
+  startAt,
+}: {
+  toothIndex: number;
+  turning: boolean;
+  pointer: React.RefObject<{ x: number; y: number }>;
+  startAt: number | null;
+}) {
   const group = useRef<THREE.Group>(null);
   const tooth = useRef<THREE.Mesh>(null);
   const doorMat = useRef<THREE.MeshStandardMaterial>(null);
@@ -50,22 +74,29 @@ function Key({ toothIndex, turning, pointer }: { toothIndex: number; turning: bo
     return { keyGeo, toothGeo, doorGeo };
   }, []);
 
-  const brass = useMemo(
-    () => new THREE.MeshStandardMaterial({ color: "#c9a062", metalness: 1, roughness: 0.27, envMapIntensity: 1.15 }),
-    [],
-  );
+  const keyMat = useRef<THREE.MeshStandardMaterial>(null);
+  const toothMat = useRef<THREE.MeshStandardMaterial>(null);
+  const brassProps = { color: "#c9a062", metalness: 1, roughness: 0.27, envMapIntensity: 1.15, transparent: true, opacity: 0 };
 
   useFrame((state, dt) => {
     const g = group.current;
     if (!g) return;
     const t = state.clock.elapsedTime;
-    const px = pointer.current?.x ?? 0;
-    const py = pointer.current?.y ?? 0;
+    const e = startAt === null ? -1 : (performance.now() - startAt) / 1000;
+    const reveal = ease(clamp01((e - REVEAL_AT) / REVEAL_S));
+    // live: 0 = steht frontal wie die Goldlinie, 1 = dreht sich frei
+    const live = ease(clamp01((e - LIVE_AT) / LIVE_S));
+    g.visible = reveal > 0;
+    if (keyMat.current) keyMat.current.opacity = reveal;
+    if (toothMat.current) toothMat.current.opacity = reveal;
+    if (doorMat.current) doorMat.current.opacity = reveal;
+    const px = (pointer.current?.x ?? 0) * live;
+    const py = (pointer.current?.y ?? 0) * live;
     turn.current = THREE.MathUtils.damp(turn.current, turning ? 1 : 0, 6, dt);
-    const idle = Math.sin(t * 0.7) * 0.42;
+    const idle = Math.sin((t - LIVE_AT) * 0.7) * 0.42 * live;
     g.rotation.y = THREE.MathUtils.damp(g.rotation.y, idle + px * 0.35 + turn.current * Math.PI * 0.5, 4, dt);
     g.rotation.x = THREE.MathUtils.damp(g.rotation.x, -py * 0.18, 4, dt);
-    g.position.y = THREE.MathUtils.damp(g.position.y, turning ? -12 : Math.sin(t * 1.1) * 3, 5, dt);
+    g.position.y = THREE.MathUtils.damp(g.position.y, turning ? -12 : Math.sin(t * 1.1) * 3 * live, 5, dt);
     if (tooth.current) {
       // SVG-y nach unten, Szene-y nach oben: Bart-Position spiegeln
       const target = -(TOOTH_Y[toothIndex] + TOOTH.h);
@@ -78,13 +109,44 @@ function Key({ toothIndex, turning, pointer }: { toothIndex: number; turning: bo
   return (
     <group ref={group}>
       <group position={[-SHAFT_AXIS, KEY_H / 2, -7]}>
-        <mesh geometry={keyGeo} material={brass} scale={[1, -1, 1]} />
-        <mesh ref={tooth} geometry={toothGeo} material={brass} position={[TOOTH.x - 0.5, -(TOOTH_Y[0] + TOOTH.h), 0]} />
+        <mesh geometry={keyGeo} scale={[1, -1, 1]}>
+          <meshStandardMaterial ref={keyMat} {...brassProps} />
+        </mesh>
+        <mesh ref={tooth} geometry={toothGeo} position={[TOOTH.x - 0.5, -(TOOTH_Y[0] + TOOTH.h), 0]}>
+          <meshStandardMaterial ref={toothMat} {...brassProps} />
+        </mesh>
         <mesh geometry={doorGeo} scale={[1, -1, 1]} position={[0, 0, 6]}>
-          <meshStandardMaterial ref={doorMat} color="#ffd99a" emissive="#ffbe5c" emissiveIntensity={0.7} side={THREE.DoubleSide} />
+          <meshStandardMaterial ref={doorMat} color="#ffd99a" emissive="#ffbe5c" emissiveIntensity={0.7} side={THREE.DoubleSide} transparent opacity={0} />
         </mesh>
       </group>
     </group>
+  );
+}
+
+/** Goldlinie genau über dem frontal stehenden 3D-Schlüssel. */
+function GoldLine({ box, run }: { box: { w: number; h: number }; run: boolean }) {
+  const visibleH = 2 * CAM_Z * Math.tan(((FOV / 2) * Math.PI) / 180);
+  const u = (box.h / visibleH) * (CAM_Z / (CAM_Z - FRONT_Z));
+  const left = box.w / 2 - (SHAFT_AXIS + 2) * u;
+  const top = box.h / 2 - (KEY_H / 2 + 2) * u;
+  const stroke = { fill: "none", stroke: "#d4b06f", strokeWidth: 1.1, strokeLinejoin: "round" as const, vectorEffect: "non-scaling-stroke" as const };
+  const draw = (delay: number, dur: number) => ({
+    initial: { pathLength: 0, opacity: 1 },
+    animate: run ? { pathLength: 1, opacity: [1, 1, 0] } : { pathLength: 0, opacity: 1 },
+    transition: { pathLength: { delay, duration: dur, ease: "easeInOut" as const }, opacity: { duration: LIVE_AT + 0.6, times: [0, 0.78, 1] } },
+  });
+  if (!box.h) return null;
+  return (
+    <svg
+      aria-hidden
+      className="pointer-events-none absolute overflow-visible"
+      style={{ left, top, width: (114 + 4) * u, height: (KEY_H + 4) * u, filter: "drop-shadow(0 0 6px rgba(212,176,111,0.55))" }}
+      viewBox={`-2 -2 ${114 + 4} ${KEY_H + 4}`}
+    >
+      <motion.path d={KEY_PATH} {...stroke} strokeWidth={1.6} {...draw(0, DRAW_S)} />
+      <motion.path d={DOOR_PATH} {...stroke} {...draw(0.5, DRAW_S - 0.6)} />
+      <motion.rect x={TOOTH.x} y={TOOTH_Y[0]} width={TOOTH.w} height={TOOTH.h} {...stroke} {...draw(1.1, 0.7)} />
+    </svg>
   );
 }
 
@@ -93,14 +155,42 @@ export function BrassKey3D() {
   const [auto, setAuto] = useState(0);
   const { chosen, pick } = useAreaPick(1000);
   const pointer = useRef({ x: 0, y: 0 });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const seen = useInView(stageRef, { once: true, amount: 0.55 });
+  const [startAt, setStartAt] = useState<number | null>(null);
+  const [ready, setReady] = useState(false);
+  const [box, setBox] = useState({ w: 0, h: 0 });
 
   useEffect(() => {
-    if (hovered !== null || chosen !== null) return;
+    const el = stageRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setBox({ w: el.clientWidth, h: el.clientHeight }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Einleitung starten, sobald der Schlüssel im Bild ist
+  useEffect(() => {
+    if (!seen) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id0 = window.setTimeout(() => {
+      const now = performance.now();
+      setStartAt(reduced ? now - 10_000 : now);
+    }, 0);
+    const id = window.setTimeout(() => setReady(true), reduced ? 0 : (LIVE_AT + 0.4) * 1000);
+    return () => {
+      window.clearTimeout(id0);
+      window.clearTimeout(id);
+    };
+  }, [seen]);
+
+  useEffect(() => {
+    if (!ready || hovered !== null || chosen !== null) return;
     const id = window.setInterval(() => setAuto((a) => (a + 1) % 3), 2400);
     return () => window.clearInterval(id);
-  }, [hovered, chosen]);
+  }, [ready, hovered, chosen]);
 
-  const active = chosen ?? hovered ?? auto;
+  const active = chosen ?? hovered ?? (ready ? auto : 0);
 
   return (
     <div
@@ -111,7 +201,7 @@ export function BrassKey3D() {
       }}
       onPointerLeave={() => (pointer.current = { x: 0, y: 0 })}
     >
-      <div className="relative h-[360px] sm:h-[480px]">
+      <div ref={stageRef} className="relative h-[360px] sm:h-[480px]">
         <div aria-hidden className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(246,220,168,0.55)_0%,rgba(246,220,168,0)_70%)]" />
         <Canvas
           dpr={[1, 2]}
@@ -123,8 +213,9 @@ export function BrassKey3D() {
           <ambientLight intensity={0.35} />
           <directionalLight position={[200, 260, 300]} intensity={1.6} />
           <directionalLight position={[-260, -120, 200]} intensity={0.5} color="#ffe2b0" />
-          <Key toothIndex={active} turning={chosen !== null} pointer={pointer} />
+          <Key toothIndex={active} turning={chosen !== null} pointer={pointer} startAt={startAt} />
         </Canvas>
+        <GoldLine box={box} run={startAt !== null} />
         <LightFlare on={chosen !== null} x="50%" y="32%" delay={0.35} />
       </div>
 

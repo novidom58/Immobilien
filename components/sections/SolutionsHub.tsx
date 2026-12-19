@@ -1,17 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/lib/reveal";
-import { areaHref, type AreaId } from "@/components/novidom360/areas";
-import { KeyHub } from "@/components/novidom360/KeyHub";
+import { BrassKeyLazy } from "@/components/keyhubs/BrassKeyLazy";
 import { PartnerHypoCasa } from "@/components/sections/PartnerHypoCasa";
 
 export function SolutionsHub() {
-  const router = useRouter();
-  // Jeder Bereich hat seine eigene Seite mit allen Infos und dem Ansprechpartner.
-  const open = (id: AreaId) => router.push(areaHref(id));
-
   return (
     <section id="leistungen" className="relative bg-ink-2 py-28 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
@@ -25,8 +19,9 @@ export function SolutionsHub() {
           </p>
         </div>
 
-        <div className="mt-14">
-          <KeyHub onSelect={open} />
+        {/* Der Messing-Schlüssel aus dem Logo: zeichnet sich als Goldlinie, dann 3D */}
+        <div className="mt-12">
+          <BrassKeyLazy />
         </div>
 
         <PartnerHypoCasa className="mt-16 lg:mt-20" />

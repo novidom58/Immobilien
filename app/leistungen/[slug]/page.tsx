@@ -8,7 +8,6 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { FinalCta } from "@/components/sections/FinalCta";
 import { Process } from "@/components/sections/Process";
 import { ProvisionsRechner } from "@/components/sections/ProvisionsRechner";
-import { SalesCockpit } from "@/components/sections/SalesCockpit";
 import { AREAS } from "@/components/novidom360/areas";
 import { AREA_CONTENT } from "@/components/novidom360/areaContent";
 import { AreaFaq, OtherAreas } from "@/components/leistungen/AreaParts";
@@ -127,7 +126,6 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
           <Process />
           <ProvisionsRechner />
           <Giraffe360Showcase />
-          <SalesCockpit />
           <SellNiche />
           <FinalCta title={content.closing.title} text={content.closing.text} topic={area.title} />
         </main>

@@ -15,15 +15,16 @@ import { AreaCard, CORE_AREAS, DOOR_PATH, KEY_H, KEY_PATH, LightFlare, SHAFT_AXI
  * Maus; der Bart gleitet zum gewählten Bereich, beim Klick dreht er im Schloss.
  */
 
-const TOOTH_Y = [100, 138, 176];
+// Drei Bart-Stellungen, so weit auseinander wie der Schaft erlaubt
+const TOOTH_Y = [94, 136, 178];
 // Zeitplan der Einleitung (Sekunden ab Start)
-const DRAW_S = 1.9; // Goldlinie zeichnet sich
-const REVEAL_AT = 1.55; // Messing beginnt zu erscheinen
-const REVEAL_S = 0.9;
-const LIVE_AT = 2.5; // ab hier dreht er sich und folgt der Maus
+const DRAW_S = 2.0; // Goldlinie zeichnet sich ganz fertig
+const REVEAL_AT = 2.35; // erst dann kommt die Messingfarbe hinein
+const REVEAL_S = 1.1;
+const LIVE_AT = 3.5; // ab hier dreht er sich und folgt der Maus
 const LIVE_S = 1.4;
 // Kamera: Abstand und Blickwinkel, daraus die Grösse der Goldlinie über dem 3D-Bild
-const CAM_Z = 470;
+const CAM_Z = 420;
 const FOV = 34;
 const FRONT_Z = 7.2;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -129,11 +130,11 @@ function GoldLine({ box, run }: { box: { w: number; h: number }; run: boolean })
   const u = (box.h / visibleH) * (CAM_Z / (CAM_Z - FRONT_Z));
   const left = box.w / 2 - (SHAFT_AXIS + 2) * u;
   const top = box.h / 2 - (KEY_H / 2 + 2) * u;
-  const stroke = { fill: "none", stroke: "#d4b06f", strokeWidth: 1.1, strokeLinejoin: "round" as const, vectorEffect: "non-scaling-stroke" as const };
+  const stroke = { fill: "none", stroke: "#c39a58", strokeWidth: 1.5, strokeLinejoin: "round" as const, vectorEffect: "non-scaling-stroke" as const };
   const draw = (delay: number, dur: number) => ({
     initial: { pathLength: 0, opacity: 1 },
     animate: run ? { pathLength: 1, opacity: [1, 1, 0] } : { pathLength: 0, opacity: 1 },
-    transition: { pathLength: { delay, duration: dur, ease: "easeInOut" as const }, opacity: { duration: LIVE_AT + 0.6, times: [0, 0.78, 1] } },
+    transition: { pathLength: { delay, duration: dur, ease: "easeInOut" as const }, opacity: { duration: LIVE_AT + 0.3, times: [0, 0.8, 1] } },
   });
   if (!box.h) return null;
   return (
@@ -143,9 +144,9 @@ function GoldLine({ box, run }: { box: { w: number; h: number }; run: boolean })
       style={{ left, top, width: (114 + 4) * u, height: (KEY_H + 4) * u, filter: "drop-shadow(0 0 6px rgba(212,176,111,0.55))" }}
       viewBox={`-2 -2 ${114 + 4} ${KEY_H + 4}`}
     >
-      <motion.path d={KEY_PATH} {...stroke} strokeWidth={1.6} {...draw(0, DRAW_S)} />
+      <motion.path d={KEY_PATH} {...stroke} strokeWidth={2} {...draw(0, DRAW_S)} />
       <motion.path d={DOOR_PATH} {...stroke} {...draw(0.5, DRAW_S - 0.6)} />
-      <motion.rect x={TOOTH.x} y={TOOTH_Y[0]} width={TOOTH.w} height={TOOTH.h} {...stroke} {...draw(1.1, 0.7)} />
+      <motion.rect x={TOOTH.x} y={TOOTH_Y[0]} width={TOOTH.w} height={TOOTH.h} {...stroke} {...draw(1.3, 0.7)} />
     </svg>
   );
 }
@@ -191,6 +192,11 @@ export function BrassKey3D() {
   }, [ready, hovered, chosen]);
 
   const active = chosen ?? hovered ?? (ready ? auto : 0);
+  const status = chosen !== null ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Der Bart zeigt auf Ihren Weg";
+  // Bildschirmhöhe (px) eines Punkts am Schlüssel (Logo-Koordinate y), passend zur Kamera
+  const visibleH = 2 * CAM_Z * Math.tan(((FOV / 2) * Math.PI) / 180);
+  const unit = box.h ? (box.h / visibleH) * (CAM_Z / (CAM_Z - FRONT_Z)) : 1.9;
+  const atKey = (y: number) => (box.h || 480) / 2 + (y - KEY_H / 2) * unit;
 
   return (
     <div
@@ -205,7 +211,7 @@ export function BrassKey3D() {
         <div aria-hidden className="absolute inset-[18%] rounded-full bg-[radial-gradient(circle,rgba(246,220,168,0.55)_0%,rgba(246,220,168,0)_70%)]" />
         <Canvas
           dpr={[1, 2]}
-          camera={{ position: [0, 0, 470], fov: 34, near: 1, far: 2000 }}
+          camera={{ position: [0, 0, CAM_Z], fov: FOV, near: 1, far: 2000 }}
           gl={{ antialias: true, alpha: true }}
           className="!absolute inset-0"
         >
@@ -219,13 +225,28 @@ export function BrassKey3D() {
         <LightFlare on={chosen !== null} x="50%" y="32%" delay={0.35} />
       </div>
 
-      <div className="grid gap-2 sm:gap-3">
-        <div className="mb-2 hidden font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70 md:block">Messing, wie der Schlüssel zu Ihrem Zuhause</div>
+      {/* Handy: Karten unter dem Schlüssel */}
+      <div className="grid gap-2 md:hidden">
         {CORE_AREAS.map((a, i) => (
           <AreaCard key={a.id} i={i} active={active === i} onPick={pick} onHover={setHovered} />
         ))}
         <p className="mt-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70" aria-live="polite">
-          {chosen !== null ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Der Bart zeigt auf Ihren Weg"}
+          {status}
+        </p>
+      </div>
+
+      {/* Computer: jede Karte genau auf Höhe ihrer Bart-Stellung */}
+      <div className="relative hidden h-[480px] md:block">
+        <div className="absolute left-0 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70" style={{ top: atKey(12) }}>
+          Messing, wie der Schlüssel zu Ihrem Zuhause
+        </div>
+        {CORE_AREAS.map((a, i) => (
+          <div key={a.id} className="absolute inset-x-0 -translate-y-1/2" style={{ top: atKey(TOOTH_Y[i] + TOOTH.h / 2) }}>
+            <AreaCard i={i} active={active === i} onPick={pick} onHover={setHovered} />
+          </div>
+        ))}
+        <p className="absolute left-0 font-mono text-[11px] uppercase tracking-[0.18em] text-ivory-dim/70" style={{ top: atKey(KEY_H) + 18 }} aria-live="polite">
+          {status}
         </p>
       </div>
     </div>

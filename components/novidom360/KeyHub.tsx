@@ -230,9 +230,6 @@ export function KeyHub({ onSelect, drawIntro = false }: { onSelect: (id: AreaId)
           aria-live="polite"
         >
           {turning ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Wählen Sie Ihren Schlüssel"}
-          <div className="mt-2 font-sans text-sm normal-case tracking-normal text-ivory-dim">
-            Der Bart zeigt auf Ihren Weg. Ein Klick, und die Tür geht auf.
-          </div>
         </div>
       </div>
 

@@ -192,7 +192,7 @@ export function BrassKey3D() {
   }, [ready, hovered, chosen]);
 
   const active = chosen ?? hovered ?? (ready ? auto : 0);
-  const status = chosen !== null ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "Der Bart zeigt auf Ihren Weg";
+  const status = chosen !== null ? `${CORE_AREAS[chosen].title} wird geöffnet …` : "";
   // Bildschirmhöhe (px) eines Punkts am Schlüssel (Logo-Koordinate y), passend zur Kamera
   const visibleH = 2 * CAM_Z * Math.tan(((FOV / 2) * Math.PI) / 180);
   const unit = box.h ? (box.h / visibleH) * (CAM_Z / (CAM_Z - FRONT_Z)) : 1.9;

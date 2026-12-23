@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Coins, Compass, Droplets, Handshake, HardHat, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, Coins, Compass, Droplets, Handshake, HardHat, PaintRoller, ShieldCheck } from "lucide-react";
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/lib/reveal";
 import { BAU_KOORDINATOR, BAU_PARTNER } from "@/lib/partners";
@@ -11,7 +11,7 @@ import { BAU_KOORDINATOR, BAU_PARTNER } from "@/lib/partners";
  * selbst Partner zu werden.
  */
 
-const FACH_ICON: Record<string, typeof Compass> = { Architektur: Compass, Sanitär: Droplets };
+const FACH_ICON: Record<string, typeof Compass> = { Architektur: Compass, "Sanitär und Pool": Droplets, Malerarbeiten: PaintRoller };
 
 export function PartnerSection() {
   return (
@@ -32,16 +32,30 @@ export function PartnerSection() {
           {/* Finanzieren und Versichern */}
           <Reveal className="lg:col-span-2">
             <div className="flex h-full flex-col rounded-3xl border border-line bg-white p-7 shadow-[0_12px_40px_rgba(41,37,27,0.06)] sm:p-8">
-              <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blueprint">Finanzieren und Versichern</div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blueprint">Hypotheken, Finanzierungen und Versicherungen</div>
+                <span className="rounded-full border border-amber/40 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-amber">Langjähriger Partner</span>
+              </div>
               <h3 className="mt-3 font-display text-2xl font-semibold leading-tight text-ivory">Die passende Finanzierung, neutral gesucht.</h3>
               <p className="mt-4 leading-relaxed text-ivory-dim">
-                Für Hypotheken und Versicherungen arbeiten wir mit unserem langjährigen Partner <b className="text-ivory">HypoCasa</b> zusammen.
+                Dafür arbeiten wir mit <b className="text-ivory">HypoCasa</b> zusammen, unserem langjährigen und vertrauensvollen Partner.
                 Erfahrungsgemäss ist das für Sie ein echter Mehrwert: Die Spezialisten kennen den Markt genau, vergleichen über 50 Banken,
                 Versicherungen und Pensionskassen und suchen für Sie die besten Konditionen heraus.
               </p>
-              <p className="mt-3 leading-relaxed text-ivory-dim">
-                Von der ersten Tragbarkeitsrechnung bis zur Unterschrift bei der Bank. Persönlich, unabhängig und für Sie kostenlos.
-              </p>
+              <ul className="mt-5 grid gap-2.5">
+                {[
+                  "Persönlich begleitet, von der ersten Tragbarkeitsrechnung bis zur Unterschrift bei der Bank",
+                  "Unabhängig und für Sie kostenlos",
+                  "Ihre Angaben gehen nur mit Ihrer Einwilligung an HypoCasa",
+                ].map((t) => (
+                  <li key={t} className="flex gap-2.5 text-sm leading-snug text-ivory-dim">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber/15 text-amber">
+                      <Check className="h-3 w-3" strokeWidth={2.5} />
+                    </span>
+                    {t}
+                  </li>
+                ))}
+              </ul>
               <div className="mt-auto grid gap-2 pt-7">
                 {[
                   { href: "/leistungen/finanzieren", icon: Coins, title: "Finanzieren", text: "Neu, Verlängerung, Umbau" },
@@ -78,24 +92,39 @@ export function PartnerSection() {
                 die Termine und behält die Kosten im Griff. Sie haben einen Ansprechpartner vom ersten Gespräch bis zur Übergabe.
               </p>
               <p className="mt-3 max-w-xl leading-relaxed text-ink/75">
-                Für Planung und Ausführung arbeiten wir mit festen Partnern aus der Region, die unsere Qualitätsansprüche teilen.
+                Für die Ausführung setzen wir auf Handwerksbetriebe, mit denen wir seit Jahren eng und vertrauensvoll zusammenarbeiten. Sie kennen
+                unsere Ansprüche, und wir kennen ihre Arbeit.
               </p>
 
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
                 <div className="rounded-2xl border border-[#d9b27a]/50 bg-white/[0.06] p-4">
                   <HardHat className="h-5 w-5 text-[#d9b27a]" strokeWidth={1.5} />
                   <div className="mt-3 font-semibold">{BAU_KOORDINATOR.name}</div>
                   <div className="text-sm text-ink/65">Koordination und Bauleitung · NoviDom</div>
+                  <p className="mt-2 text-sm leading-snug text-ink/80">Ihr Ansprechpartner für den ganzen Umbau, von der Idee bis zur Übergabe.</p>
                 </div>
                 {BAU_PARTNER.map((p) => {
                   const Icon = FACH_ICON[p.fach] ?? Handshake;
                   const inner = (
                     <>
-                      <Icon className="h-5 w-5 text-[#d9b27a]" strokeWidth={1.5} />
+                      <div className="flex items-start justify-between gap-2">
+                        <Icon className="h-5 w-5 text-[#d9b27a]" strokeWidth={1.5} />
+                        {p.langjaehrig && (
+                          <span className="rounded-full border border-[#d9b27a]/50 px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.14em] text-[#d9b27a]">
+                            Langjähriger Partner
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-3 font-semibold">{p.name || p.fach}</div>
                       <div className="text-sm text-ink/65">
-                        {p.name ? `${p.fach} · Partner${p.ort ? `, ${p.ort}` : ""}` : "Partnerbetrieb aus der Region"}
+                        {p.name ? `${p.fach}${p.ort ? ` · ${p.ort}` : ""}` : "Partnerbetrieb aus der Region"}
                       </div>
+                      {p.text && <p className="mt-2 text-sm leading-snug text-ink/80">{p.text}</p>}
+                      {p.web && (
+                        <span className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-[#d9b27a]">
+                          {p.web.replace(/^https?:\/\//, "").replace(/\/$/, "")} <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
+                      )}
                     </>
                   );
                   return p.web ? (

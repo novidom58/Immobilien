@@ -15,7 +15,7 @@ const FACH_ICON: Record<string, typeof Compass> = { Architektur: Compass, Sanit√
 
 export function PartnerSection() {
   return (
-    <section id="partner" className="relative scroll-mt-24 bg-ink py-28 lg:py-36">
+    <section id="partner" className="relative scroll-mt-24 bg-ink-2 py-28 lg:py-36">
       <div className="mx-auto max-w-7xl px-6 lg:px-10">
         <div className="flex flex-col items-center text-center">
           <SectionLabel>Unsere Partner</SectionLabel>
@@ -50,7 +50,7 @@ export function PartnerSection() {
                   <Link
                     key={t.href}
                     href={t.href}
-                    className="group flex items-center gap-3 rounded-2xl border border-line bg-ink px-4 py-3 transition-colors hover:border-amber"
+                    className="group flex items-center gap-3 rounded-2xl border border-line bg-ink-2 px-4 py-3 transition-colors hover:border-amber"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-white text-amber">
                       <t.icon className="h-4 w-4" strokeWidth={1.6} />
@@ -124,7 +124,7 @@ export function PartnerSection() {
 
         {/* Partner werden */}
         <Reveal className="mt-6">
-          <div className="flex flex-col gap-5 rounded-3xl border border-dashed border-amber/50 bg-ink-2 p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+          <div className="flex flex-col gap-5 rounded-3xl border border-dashed border-amber/50 bg-ink p-7 sm:flex-row sm:items-center sm:justify-between sm:p-8">
             <div className="max-w-2xl">
               <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-blueprint">Partner werden</div>
               <h3 className="mt-2 font-display text-2xl font-semibold leading-tight text-ivory">Gute Arbeit verdient gute Partner.</h3>

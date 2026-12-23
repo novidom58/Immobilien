@@ -35,7 +35,7 @@ export function Footer() {
       <nav aria-label="Leistungen" className="mx-auto mt-8 flex max-w-7xl flex-wrap justify-center gap-x-6 gap-y-2 px-6 text-sm lg:px-10">
         {AREAS.map((a) => (
           <Link key={a.id} href={areaHref(a.id)} className="text-ivory-dim hover:text-ivory">
-            {a.partner ? `${a.title} (HypoCasa)` : a.title}
+            {a.partner ? `${a.title} (Partner)` : a.title}
           </Link>
         ))}
         <Link href="/trennung-scheidung" className="text-ivory-dim hover:text-ivory">

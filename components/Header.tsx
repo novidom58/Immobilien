@@ -12,7 +12,7 @@ const links = [
   { href: "/leistungen/verkaufen", label: "Verkaufen" },
   { href: "/leistungen/kaufen", label: "Kaufen" },
   { href: "/leistungen/umbauen", label: "Umbauen" },
-  { href: "/#partner", label: "Partner HypoCasa" },
+  { href: "/#partner", label: "Partner" },
   { href: "/#ueber-uns", label: "Über uns" },
 ];
 

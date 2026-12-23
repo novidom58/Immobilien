@@ -102,7 +102,7 @@ export function OtherAreas({ current }: { current: AreaId }) {
           href={areaHref(a.id)}
           className="group flex flex-col rounded-2xl border border-line bg-white p-6 transition-colors hover:border-amber"
         >
-          <span className="font-mono text-[11px] tracking-[0.2em] text-amber">{a.partner ? "Partner HypoCasa" : a.num}</span>
+          <span className="font-mono text-[11px] tracking-[0.2em] text-amber">{a.partner ? "Partnerangebot" : a.num}</span>
           <a.icon className="mt-4 h-6 w-6 text-amber" strokeWidth={1.5} />
           <span className="mt-4 font-display text-xl text-ivory">{a.title}</span>
           <span className="mt-1 text-sm text-ivory-dim">{a.short}</span>

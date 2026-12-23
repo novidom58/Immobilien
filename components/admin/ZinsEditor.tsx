@@ -13,7 +13,7 @@ const FIELDS = [
   { key: "10", label: "Fest 10 J." },
 ];
 
-/** Richtzinsen fürs öffentliche Zinsbarometer auf /leistungen/finanzieren. */
+/** Richtzinsen (intern): lösen den SARON-Alarm aus, wenn sie sich deutlich bewegen. Nicht öffentlich sichtbar. */
 export function ZinsEditor({ rates }: { rates: Rate[] }) {
   const [state, formAction, pending] = useActionState(
     async (_: { error: string | null; saved?: number; alarm?: number } | null, formData: FormData) => saveZinssaetze(formData),
@@ -26,8 +26,8 @@ export function ZinsEditor({ rates }: { rates: Rate[] }) {
     <form action={formAction} className="card" >
       <div className="card-header">
         <div>
-          <div className="card-title">Zinsbarometer</div>
-          <div className="card-sub">Richtzinsen in %, erscheinen auf der Finanzieren-Seite{stand ? ` · Stand ${stand}` : ""}. Werden automatisch aus dem HypoCasa-CRM übernommen, sobald dort gespeichert wird; hier nur ändern, wenn die Schnittstelle nicht eingerichtet ist.</div>
+          <div className="card-title">Richtzinsen (intern)</div>
+          <div className="card-sub">Richtzinsen in %, nur intern{stand ? ` · Stand ${stand}` : ""}. Bewegen sie sich deutlich, erhalten SARON-Alarm-Abonnenten eine Mail, ohne Zinssätze. Werden automatisch aus dem HypoCasa-CRM übernommen, sobald dort gespeichert wird; hier nur ändern, wenn die Schnittstelle nicht eingerichtet ist.</div>
         </div>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 12, padding: "16px 20px 20px" }}>

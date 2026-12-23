@@ -69,8 +69,8 @@ export const ARTICLES: RatgeberArticle[] = [
     ],
     cta: {
       href: "/leistungen/finanzieren",
-      label: "Zum Zinsbarometer",
-      text: "Aktuelle Richtzinsen für SARON und Festhypotheken, Schnell-Check zur Tragbarkeit und SARON-Alarm.",
+      label: "Zu Finanzieren",
+      text: "Schnell-Check zur Tragbarkeit, Hypotheken-Cockpit und SARON-Alarm. Offerten macht unser Partner HypoCasa.",
     },
     sources: [
       { label: "watson: SNB-Leitzins bleibt im September 2026 bei 0 Prozent", url: "https://www.watson.ch/wirtschaft/best-of-watson/724087030-snb-leitzins-bleibt-im-september-2026-bei-0-prozent-was-das-bedeutet" },

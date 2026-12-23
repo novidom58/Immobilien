@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { BadgeCheck, Gauge, Building2, Calculator, Coins, Flame, Hammer, KeyRound, LifeBuoy, RefreshCw, Search, ShieldCheck, TrendingUp, User } from "lucide-react";
+import { BadgeCheck, Gauge, Building2, Calculator, Coins, Flame, Hammer, KeyRound, LifeBuoy, RefreshCw, Search, ShieldCheck, User } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { SectionLabel } from "@/components/ui/SectionLabel";
@@ -14,7 +14,6 @@ import { AreaFaq, OtherAreas } from "@/components/leistungen/AreaParts";
 import { FinanzierenContent } from "@/components/leistungen/FinanzierenContent";
 import { Giraffe360Showcase } from "@/components/leistungen/Giraffe360Showcase";
 import { UmbauContent } from "@/components/leistungen/UmbauContent";
-import { ZinsBarometer } from "@/components/leistungen/ZinsBarometer";
 import { HypoCockpitSection } from "@/components/leistungen/HypoCockpitSection";
 import { RenovationHero } from "@/components/leistungen/RenovationHero";
 import { ProtectionVisual } from "@/components/leistungen/ProtectionVisual";
@@ -46,7 +45,6 @@ const TILES: Record<"kauf" | "fin" | "vers" | "umbau", AreaTile[]> = {
   ],
   fin: [
     { icon: Calculator, title: "Analyse starten", text: "Kostenlos, Rückruf innert 24 Stunden", href: "#kontakt" },
-    { icon: TrendingUp, title: "Zinsbarometer", text: "Aktuelle Richtzinsen", href: "#zinsen" },
     { icon: RefreshCw, title: "SARON-Alarm", text: "Meldung, wenn Ihre Grenze erreicht ist", href: "#saron" },
     { icon: Gauge, title: "Hypotheken-Cockpit", text: "Alle Tranchen auf einen Blick", href: "#cockpit" },
   ],
@@ -143,10 +141,7 @@ export default async function AreaPage({ params }: { params: Promise<{ slug: str
 
         {/* Bild pro Bereich: Finanzieren mit Basel und Schnell-Check, Umbau als Sanierung eines bestehenden Hauses, Versicherung als Schutzschichten, Verkaufen als Flug übers Quartier */}
         {area.id === "fin" ? (
-          <>
-            <ZinsBarometer />
-            <HypoCockpitSection />
-          </>
+          <HypoCockpitSection />
         ) : area.id === "umbau" ? (
           <RenovationHero />
         ) : area.id === "vers" ? (

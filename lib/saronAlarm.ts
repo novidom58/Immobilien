@@ -6,10 +6,9 @@ const FROM = process.env.LEADS_EMAIL_FROM || "NoviDom Immobilien AG <onboarding@
 
 const LABEL: Record<string, string> = { saron: "SARON", "2": "2 Jahre fest", "3": "3 Jahre fest", "5": "5 Jahre fest", "7": "7 Jahre fest", "10": "10 Jahre fest" };
 const ORDER = ["saron", "2", "3", "5", "7", "10"];
-const pct = (v: number) => `${Number(v).toFixed(2)} %`;
 
 /**
- * SARON-Alarm: Wer sich im Zinsbarometer angemeldet hat (Lead mit Quelle
+ * SARON-Alarm: Wer sich für den SARON-Alarm angemeldet hat (Lead mit Quelle
  * «saron-alarm», nicht archiviert), bekommt eine Mail, sobald sich ein
  * Richtzins deutlich bewegt. Gibt die Anzahl verschickter Mails zurück.
  */
@@ -32,11 +31,6 @@ export async function sendSaronAlarm(
   if (subscribers.length === 0) return 0;
 
   const sorted = [...rates].sort((a, b) => ORDER.indexOf(a.laufzeit) - ORDER.indexOf(b.laufzeit));
-  const lines = sorted.map((r) => {
-    const diff = r.vorwoche !== null ? Number(r.zins) - Number(r.vorwoche) : 0;
-    const arrow = diff > 0.004 ? "▲" : diff < -0.004 ? "▼" : "=";
-    return `${LABEL[r.laufzeit] ?? r.laufzeit}: ${pct(r.zins)} ${arrow}${r.vorwoche !== null ? ` (Vorwoche ${pct(r.vorwoche)})` : ""}`;
-  });
   const movedText = movedTerms.map((t) => LABEL[t] ?? t).join(", ");
   const down = sorted.filter((r) => movedTerms.includes(r.laufzeit)).every((r) => r.vorwoche !== null && r.zins < r.vorwoche);
 
@@ -49,16 +43,15 @@ export async function sendSaronAlarm(
       text: [
         "Guten Tag",
         "",
-        `Die Hypothekarzinsen haben sich diese Woche deutlich bewegt (${movedText}). Unsere aktuellen Richtzinsen:`,
-        "",
-        ...lines,
+        // Bewusst ohne Zinssätze: verbindliche Zinsen gibt es nur in einer persönlichen Offerte.
+        `Die Hypothekarzinsen haben sich diese Woche deutlich bewegt (${movedText}).`,
         "",
         down
           ? "Ein guter Moment, um Ihre Hypothek oder eine Verlängerung zu prüfen."
           : "Läuft Ihre Hypothek bald aus? Wir vergleichen kostenlos über 50 Anbieter.",
-        `Richtzinsen und Rechner: ${SITE}/leistungen/finanzieren`,
+        `Persönliche Offerte anfragen: ${SITE}/leistungen/finanzieren`,
         "",
-        "Richtzinsen sind unverbindlich; Ihr persönlicher Zins hängt von Objekt und Tragbarkeit ab.",
+        "Ihr persönlicher Zins hängt von Objekt, Laufzeit und Tragbarkeit ab.",
         "Keine Zins-Mails mehr? Antworten Sie einfach mit «Abmelden».",
         "",
         "Freundliche Grüsse",

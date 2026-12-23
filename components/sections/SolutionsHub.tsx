@@ -3,7 +3,6 @@
 import { SectionLabel } from "@/components/ui/SectionLabel";
 import { Reveal } from "@/lib/reveal";
 import { BrassKeyLazy } from "@/components/keyhubs/BrassKeyLazy";
-import { PartnerHypoCasa } from "@/components/sections/PartnerHypoCasa";
 
 export function SolutionsHub() {
   return (
@@ -23,8 +22,6 @@ export function SolutionsHub() {
         <div className="mt-12">
           <BrassKeyLazy />
         </div>
-
-        <PartnerHypoCasa className="mt-16 lg:mt-20" />
 
         <Reveal className="mt-24 text-center">
           <h3 className="mx-auto max-w-3xl text-balance font-display text-2xl font-semibold leading-tight text-ivory lg:text-4xl">

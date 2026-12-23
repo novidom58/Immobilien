@@ -6,7 +6,7 @@ import { ArrowRight, Hammer, Home, KeyRound, MapPin } from "lucide-react";
 
 // Einstieg über das Anliegen statt zwei Buttons.
 // Oben das Bewertungsfeld (bringt Verkäufer-Leads), darunter die drei
-// Kernbereiche. Finanzieren und Versichern laufen über unseren Partner HypoCasa.
+// Kernbereiche. Finanzieren und Versichern laufen über unsere Partner.
 
 const TILES = [
   { icon: Home, title: "Verkaufen", text: "Bewertung bis Notar", href: "/leistungen/verkaufen" },
@@ -80,9 +80,9 @@ export function HeroEntry() {
         ))}
       </div>
       <p className="mt-4 text-sm text-ivory-dim">
-        Finanzieren und Versichern mit unserem Partner{" "}
-        <Link href="/#partner" className="font-semibold text-ivory underline decoration-[#c0392b]/40 underline-offset-4 hover:text-[#c0392b]">
-          HypoCasa
+        Finanzieren, Versichern und Bauen mit{" "}
+        <Link href="/#partner" className="font-semibold text-ivory underline decoration-amber/40 underline-offset-4 hover:text-amber">
+          unseren Partnern
         </Link>
       </p>
     </div>

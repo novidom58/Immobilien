@@ -15,6 +15,7 @@ import { buyerCount, RADAR_MIN_KAEUFER } from "@/lib/buyerCount";
 import { ProvisionsRechner } from "@/components/sections/ProvisionsRechner";
 import { Giraffe360Showcase } from "@/components/leistungen/Giraffe360Showcase";
 import { AppSection } from "@/components/sections/AppSection";
+import { PartnerSection } from "@/components/sections/PartnerSection";
 
 export default async function Home() {
   const [showcase, kaeufer] = await Promise.all([getShowcase(), buyerCount()]);
@@ -25,6 +26,7 @@ export default async function Home() {
       <main>
         <Hero showcase={showcase} />
         <SolutionsHub />
+        <PartnerSection />
         {kaeufer >= RADAR_MIN_KAEUFER && <BuyerRadar />}
         <FeaturedListings />
         <AppSection />

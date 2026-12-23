@@ -12,7 +12,7 @@ const SECTIONS: { title: string; body: string[] }[] = [
     title: "Verantwortliche Stelle",
     body: [
       OPERATOR.name
-        ? `${OPERATOR.name}, ${OPERATOR.street}, ${OPERATOR.postalCode} ${OPERATOR.city}. Kontakt: ${OPERATOR.email}`
+        ? `${OPERATOR.name}, ${OPERATOR.street}, ${OPERATOR.postalCode} ${OPERATOR.city}${OPERATOR.uid ? ` (UID ${OPERATOR.uid})` : ""}. Kontakt: ${OPERATOR.email}`
         : `NoviDom Immobilien AG (${OPERATOR_PENDING}). Kontakt: ${OPERATOR.email}`,
     ],
   },

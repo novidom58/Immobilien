@@ -26,7 +26,6 @@ export default async function Home() {
       <main>
         <Hero showcase={showcase} />
         <SolutionsHub />
-        <PartnerSection />
         {kaeufer >= RADAR_MIN_KAEUFER && <BuyerRadar />}
         <FeaturedListings />
         <AppSection />
@@ -34,6 +33,7 @@ export default async function Home() {
         <Giraffe360Showcase />
         <PropertyValuationLead />
         <AboutJana />
+        <PartnerSection />
         <RatgeberHome />
         <Faq />
         <BookingSection />

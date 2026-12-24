@@ -14,10 +14,11 @@ type Mode = "login" | "signup";
 const ZIELE = [
   { value: "verkaufen", label: "Mit NoviDom verkaufen" },
   { value: "kaufen", label: "Ein Zuhause finden" },
-  { value: "finanzieren", label: "Finanzierung prüfen" },
-  { value: "versichern", label: "Versicherung prüfen" },
-  { value: "umbauen", label: "Umbau planen" },
   { value: "eigentum", label: "Mein Eigentum im Blick" },
+  { value: "umbauen", label: "Umbau planen" },
+  // Partnerangebote: laufen über HypoCasa
+  { value: "finanzieren", label: "Finanzierung (HypoCasa)" },
+  { value: "versichern", label: "Versicherung (HypoCasa)" },
 ] as const;
 
 /** Nur Ziele auf dieser Website zulassen (kein Weiterleiten auf fremde Seiten). */
@@ -246,8 +247,8 @@ export function LoginForm() {
           {loading
             ? "Einen Moment…"
             : mode === "login"
-              ? "Anmelden"
-              : "Konto erstellen"}
+              ? "Anmelden →"
+              : "Konto erstellen →"}
         </button>
       </form>
       {mode === "login" && (

@@ -12,7 +12,7 @@ import { LogoutButton } from "@/components/ui/LogoutButton";
 
 export type PortalTabId = "uebersicht" | "immobilie" | "kaufen" | "planer" | "mehr";
 
-export type PortalTab = { id: PortalTabId; label: string; title: string; badge?: number; content?: ReactNode };
+export type PortalTab = { id: PortalTabId; label: string; title: string; intro?: string; badge?: number; content?: ReactNode };
 
 const ICONS = { uebersicht: LayoutGrid, immobilie: Home, kaufen: Search, planer: Sofa, mehr: MoreHorizontal } as const;
 
@@ -173,6 +173,7 @@ export function PortalShell({
             {(standaloneActive ? tabs.find((t) => t.id === standaloneActive)?.label : current.label) ?? "Kundenportal"}
           </div>
           <h1 className="mt-3 font-display text-[30px] font-semibold leading-tight tracking-tight lg:text-[36px]">{standaloneTitle ?? current.title}</h1>
+          {!standaloneActive && current.intro && <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-ivory-dim">{current.intro}</p>}
           <div className="mt-5">{standaloneActive ? children : current.content}</div>
         </main>
       </div>

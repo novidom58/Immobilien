@@ -3,9 +3,11 @@ import { PORTAL_WEGWEISER } from "@/lib/wegweiser";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Eye, Scan, FileDown, CalendarCheck, FileText, Hammer, Heart, Landmark, Mail, MessageSquare, Sofa, ShieldCheck, BookOpen, Users } from "lucide-react";
+import { Eye, Scan, FileDown, CalendarCheck, FileText, Hammer, Heart, Home, KeyRound, Landmark, Mail, MessageSquare, Sofa, ShieldCheck, BookOpen, Users } from "lucide-react";
 import { PortalShell, type PortalTab } from "@/components/portal/bank/PortalShell";
-import { BankCard, BankHead, DotRow, MainCard, MoreRow, ProgressHint } from "@/components/portal/bank/Bank";
+import { AreaTile, BankCard, BankHead, DotRow, MainCard, MoreRow, ProgressHint } from "@/components/portal/bank/Bank";
+import { HypoCasaLink } from "@/components/portal/HypoCasaLink";
+import { greetingFor, zurichHour } from "@/lib/greeting";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { LogoutButton } from "@/components/ui/LogoutButton";
@@ -311,7 +313,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const matchCount = portalListings.filter((l) => l.match).length;
   const nameWords: string[] = (profileRes.data?.full_name ?? "").trim().split(/\s+/).filter(Boolean);
   const firstName = nameWords[0] ?? "";
+  const gruss = greetingFor(zurichHour());
   const initials = (nameWords.length ? nameWords.slice(0, 2).map((w: string) => w[0]) : [(user.email ?? "N")[0]]).join("").toUpperCase();
+
+  // Persönlicher Kontakt: in der Übersicht und unter «Mehr»
+  const teamCard = (
+    <div className="mt-8 flex items-center gap-3 rounded-2xl bg-ink-2 p-4">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-night text-sm font-semibold text-white">ND</span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[15px] font-semibold">Ihr NoviDom-Team</span>
+        <span className="block text-[13px] text-ivory-dim">Persönlich für Sie da, wir melden uns rasch.</span>
+      </span>
+      <a href="mailto:verkaufen@novidom-immo.ch" className="flex items-center gap-1.5 rounded-full border border-amber/50 px-3 py-1.5 text-[13px] font-semibold text-amber">
+        <Mail className="h-3.5 w-3.5" /> Schreiben
+      </a>
+    </div>
+  );
 
   // ---------- Reiter «Übersicht» ----------
   const overview = (
@@ -345,26 +362,55 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       ) : plan?.finanz?.max_price ? (
         <MainCard label="Ihre Kaufkraft" value={formatChf(plan.finanz.max_price)} sub="Finanzierungs-Pass, vorgeprüft" href="#kaufkraft" />
       ) : (
-        <MainCard label="Willkommen im Kundenportal" value="Ihr Zuhause" sub="Starten Sie mit dem Suchprofil oder dem Wertmonitor." />
+        <MainCard label="Ihr Start bei NoviDom" value="Schön, dass Sie da sind" sub="Verkaufen, kaufen oder im Grundriss einrichten: Wählen Sie unten Ihren Bereich." />
       )}
 
-      <div className="mt-3 grid gap-2">
-        {listing && (
-          <DotRow
-            title="Verkauf"
-            sub={
-              listing.status === "sold"
+      <BankHead>Ihre Bereiche</BankHead>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <AreaTile
+          num="01"
+          icon={Home}
+          title="Verkaufen"
+          active={Boolean(listing)}
+          status={
+            listing
+              ? listing.status === "sold"
                 ? "Verkauft"
-                : listing.viewing_requests > 0
-                  ? `Besichtigungen laufen · ${feedbackSummary.total} Feedbacks`
-                  : listing.status === "draft"
-                    ? "Fotos und Inserat in Vorbereitung"
-                    : "Online, die ersten Anfragen kommen"
-            }
-            dot={listing.status === "sold" ? "green" : "gold"}
-            href="#verkauf"
-          />
-        )}
+                : listing.status === "draft"
+                  ? "Fotos und Inserat in Vorbereitung"
+                  : `${statusLabel} · ${listing.views} Aufrufe · ${feedbackSummary.total} Feedbacks`
+              : eigentum
+                ? `Richtwert ${formatChf(eigentum.wert.mid)}`
+                : "Was ist Ihre Immobilie wert? Kostenlos bewerten."
+          }
+          cta={listing ? "Zum Verkauf" : "Wert prüfen"}
+          href={listing ? "#verkauf" : "#eigentum"}
+        />
+        <AreaTile
+          num="02"
+          icon={KeyRound}
+          title="Kaufen"
+          active={journey.profil}
+          status={
+            journey.profil
+              ? `${matchCount} passende Objekte · ${favorites.size} Favoriten${plan?.finanz?.max_price ? ` · Kaufkraft ${formatChf(plan.finanz.max_price)}` : ""}`
+              : "Suchprofil anlegen und neue Objekte zuerst erhalten."
+          }
+          cta={journey.profil ? "Objekte ansehen" : "Suchprofil anlegen"}
+          href={journey.profil ? "#objekte" : "#suchprofil"}
+        />
+        <AreaTile
+          num="03"
+          icon={Sofa}
+          title="Grundriss-Planer"
+          status={`${planOptions.length} ${planOptions.length === 1 ? "Grundriss" : "Grundrisse"} zum Einrichten, Möbel massstabsgetreu.`}
+          cta="Jetzt einrichten"
+          href="#t-planer"
+        />
+      </div>
+
+      <BankHead>Auf einen Blick</BankHead>
+      <div className="grid gap-2">
         {matchingBuyers !== null && matchingBuyers.total > 0 && (
           <DotRow
             title="Vorgemerkte Käufer"
@@ -408,26 +454,16 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           href={hypoKz || eigentum ? "#hypothek" : "#eigentum"}
         />
         <DotRow
-          title="Suchprofil"
+          title="Suchprofil und Käufer-Alarm"
           sub={plan?.wunsch_ort ? `${plan.wunsch_ort}${plan.budget_max ? ` · bis ${formatChf(plan.budget_max)}` : ""}` : "Noch nicht ausgefüllt"}
           dot={plan?.wunsch_ort ? "green" : "gold"}
           href="#suchprofil"
         />
-        <DotRow title="Passende Objekte" sub={`${matchCount} passend · ${favorites.size} Favoriten`} dot={matchCount ? "gold" : "none"} href="#objekte" />
-        <DotRow
-          title="Grundriss-Planer"
-          sub={`${planOptions.length} ${planOptions.length === 1 ? "Grundriss" : "Grundrisse"} zum Einrichten`}
-          dot="none"
-          href="#t-planer"
-        />
       </div>
 
-      <BankHead>Mit unserem Partner HypoCasa</BankHead>
-      <div className="grid gap-2">
-        <DotRow title="Finanzierung" sub="Hypothek, Verlängerung, SARON-Alarm" tag="HypoCasa" dot="none" href="/leistungen/finanzieren#kontakt" />
-        <DotRow title="Versicherung" sub="Policen-Check, Schaden melden" tag="HypoCasa" dot="none" href="/leistungen/versichern#kontakt" />
+      <div className="mt-8">
+        <HypoCasaLink />
       </div>
-      <p className="mt-2 text-[12px] text-ivory-dim">Ihre Angaben gehen nur mit Ihrer Einwilligung an HypoCasa.</p>
 
       <BankHead>Schnellzugriff</BankHead>
       <div className="grid grid-cols-2 gap-2">
@@ -446,6 +482,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </a>
         ))}
       </div>
+
+      {teamCard}
     </>
   );
 
@@ -763,8 +801,8 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     <>
       <div className="rounded-2xl border border-line bg-white px-4">
         <MoreRow icon={FileText} title="Dokumente" status="Unterlagen hochladen und ansehen" href="#dokumente" />
-        <MoreRow icon={Landmark} title="Finanzierung" status="Mit HypoCasa" tone="gold" href="/leistungen/finanzieren#kontakt" />
-        <MoreRow icon={ShieldCheck} title="Versicherung" status="Mit HypoCasa" tone="gold" href="/leistungen/versichern#kontakt" />
+        <MoreRow icon={Landmark} title="Finanzierung" status="Direkt verbunden mit HypoCasa" tone="gold" href="/leistungen/finanzieren#kontakt" />
+        <MoreRow icon={ShieldCheck} title="Versicherung" status="Direkt verbunden mit HypoCasa" tone="gold" href="/leistungen/versichern#kontakt" />
         <MoreRow icon={Hammer} title="Umbau" status="Richtpreise, Förderung, Anfrage" href="/leistungen/umbauen" />
         <MoreRow icon={BookOpen} title="Ratgeber" status="Kurz gelesen, besser entschieden" href="/ratgeber" />
       </div>
@@ -815,21 +853,18 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </dl>
       </details>
 
-      <div className="mt-8 flex items-center gap-3 rounded-2xl bg-ink-2 p-4">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-night text-sm font-semibold text-white">ND</span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold">Ihr NoviDom-Team</span>
-          <span className="block text-[13px] text-ivory-dim">Persönlich für Sie da, wir melden uns rasch.</span>
-        </span>
-        <a href="mailto:verkaufen@novidom-immo.ch" className="flex items-center gap-1.5 rounded-full border border-amber/50 px-3 py-1.5 text-[13px] font-semibold text-amber">
-          <Mail className="h-3.5 w-3.5" /> Schreiben
-        </a>
-      </div>
+      {teamCard}
     </>
   );
 
   const tabs: PortalTab[] = [
-    { id: "uebersicht", label: "Übersicht", title: firstName ? `Guten Tag ${firstName}` : "Übersicht", content: overview },
+    {
+      id: "uebersicht",
+      label: "Übersicht",
+      title: firstName ? `${gruss} ${firstName}` : gruss,
+      intro: "Willkommen zurück in Ihrem Kundenportal. Hier sehen Sie, wo Ihr Verkauf und Ihre Suche stehen.",
+      content: overview,
+    },
     {
       id: "immobilie",
       label: "Immobilie",

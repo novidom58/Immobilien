@@ -28,6 +28,7 @@ const SECTION_TAB: Record<string, PortalTabId> = {
   eigentum: "immobilie",
   hypothek: "immobilie",
   verkaufen: "immobilie",
+  "weg-verkauf": "immobilie",
   weg: "kaufen",
   suchprofil: "kaufen",
   objekte: "kaufen",
@@ -39,6 +40,8 @@ const SECTION_TAB: Record<string, PortalTabId> = {
   umbau: "mehr",
   dokumente: "mehr",
   profil: "mehr",
+  nachrichten: "mehr",
+  termin: "mehr",
 };
 
 // Alte Sprungmarken, deren Abschnitt heute anders heisst

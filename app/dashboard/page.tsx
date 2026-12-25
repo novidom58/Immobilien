@@ -3,10 +3,18 @@ import { PORTAL_WEGWEISER } from "@/lib/wegweiser";
 import Link from "next/link";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { Eye, Scan, FileDown, CalendarCheck, FileText, Hammer, Heart, Home, KeyRound, Landmark, Mail, MessageSquare, Sofa, ShieldCheck, BookOpen, Users } from "lucide-react";
+import { after } from "next/server";
+import { Eye, Scan, FileDown, CalendarCheck, FileText, Hammer, Heart, Home, KeyRound, Landmark, MessageSquare, Sofa, ShieldCheck, BookOpen, Users } from "lucide-react";
 import { PortalShell, type PortalTab } from "@/components/portal/bank/PortalShell";
 import { AreaTile, BankCard, BankHead, DotRow, MainCard, MoreRow, ProgressHint } from "@/components/portal/bank/Bank";
 import { HypoCasaLink } from "@/components/portal/HypoCasaLink";
+import { BeraterCard } from "@/components/portal/BeraterCard";
+import { Nachrichten, type PortalNachricht } from "@/components/portal/Nachrichten";
+import { TerminBuchen } from "@/components/portal/TerminBuchen";
+import { SellerJourney, sellerStep } from "@/components/portal/SellerJourney";
+import { AppInstallHint } from "@/components/portal/AppInstallHint";
+import { contactFor } from "@/lib/team";
+import { sendWelcomeOnce } from "@/lib/welcomeMail";
 import { greetingFor, zurichHour } from "@/lib/greeting";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
@@ -56,6 +64,7 @@ type Listing = {
   living_area: number | null;
   postal_code: string | null;
   details: unknown;
+  berater?: string | null;
 };
 
 /**
@@ -91,14 +100,15 @@ async function countMatchingBuyers(listing: Listing) {
 async function getCrmProfile(userId: string, email: string | undefined) {
   const admin = serviceClient();
   if (!admin) return null;
-  const { data: linked } = await admin.from("customers").select("finanz_status, rollen").eq("portal_user_id", userId).maybeSingle();
+  const { data: linked } = await admin.from("customers").select("finanz_status, rollen, berater").eq("portal_user_id", userId).maybeSingle();
   const data =
     linked ??
-    (email ? (await admin.from("customers").select("finanz_status, rollen").ilike("email", email).limit(1).maybeSingle()).data : null);
+    (email ? (await admin.from("customers").select("finanz_status, rollen, berater").ilike("email", email).limit(1).maybeSingle()).data : null);
   if (!data) return null;
   return {
     finanz_status: (data.finanz_status as "vorgeprueft" | "bestaetigt" | null) ?? null,
     rollen: (data.rollen as string[] | null) ?? [],
+    berater: (data.berater as string | null) ?? null,
   };
 }
 
@@ -120,10 +130,13 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!user) redirect("/login?redirect=/dashboard");
 
   // Alles, was nicht voneinander abhängt, gleichzeitig laden (schnellerer Einstieg)
-  const [listingsRes, planRes, profileRes, publicRes, crm] = await Promise.all([
+  // Willkommens-Mail beim ersten Besuch (einmal, nur neue Konten), nach der Antwort
+  after(() => sendWelcomeOnce(user));
+
+  const [listingsRes, planRes, profileRes, publicRes, crm, nachrichtenRes] = await Promise.all([
     supabase
       .from("listings")
-      .select("id, address, city, status, views, tour_views, expose_downloads, viewing_requests, price_chf, rooms, property_type, living_area, postal_code, details")
+      .select("id, address, city, status, views, tour_views, expose_downloads, viewing_requests, price_chf, rooms, property_type, living_area, postal_code, details, berater")
       .eq("owner_id", user.id)
       .order("created_at", { ascending: false }),
     supabase.from("customer_plans").select("*").eq("user_id", user.id).maybeSingle(),
@@ -135,7 +148,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       .order("created_at", { ascending: false })
       .limit(40),
     getCrmProfile(user.id, user.email),
+    supabase.from("nachrichten").select("id, von, text, absender, gelesen_at, created_at").eq("user_id", user.id).order("created_at", { ascending: true }).limit(200),
   ]);
+  // Fehlt die Tabelle noch (Schema nicht eingespielt), bleibt die Liste leer
+  const nachrichten = ((nachrichtenRes.data as (PortalNachricht & { gelesen_at: string | null })[] | null) ?? []);
+  const ungelesen = nachrichten.filter((n) => n.von === "team" && !n.gelesen_at).length;
   const listing = (listingsRes.data as Listing[] | null)?.[0];
 
   let activity: { text: string; created_at: string }[] = [];
@@ -316,23 +333,32 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const gruss = greetingFor(zurichHour());
   const initials = (nameWords.length ? nameWords.slice(0, 2).map((w: string) => w[0]) : [(user.email ?? "N")[0]]).join("").toUpperCase();
 
-  // Persönlicher Kontakt: in der Übersicht und unter «Mehr»
-  const teamCard = (
-    <div className="mt-8 flex items-center gap-3 rounded-2xl bg-ink-2 p-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-night text-sm font-semibold text-white">ND</span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-[15px] font-semibold">Ihr NoviDom-Team</span>
-        <span className="block text-[13px] text-ivory-dim">Persönlich für Sie da, wir melden uns rasch.</span>
-      </span>
-      <a href="mailto:verkaufen@novidom-immo.ch" className="flex items-center gap-1.5 rounded-full border border-amber/50 px-3 py-1.5 text-[13px] font-semibold text-amber">
-        <Mail className="h-3.5 w-3.5" /> Schreiben
-      </a>
-    </div>
-  );
+  // Persönlicher Berater: aus der Kundenakte, sonst aus Mandat oder Inserat
+  const berater = contactFor(crm?.berater ?? mandat?.berater ?? listing?.berater ?? null);
+  const beraterCard = <BeraterCard berater={berater} ungelesen={ungelesen} />;
+
+  // «Ihr Weg zum Verkauf» aus den vorhandenen Daten
+  const isSeller = Boolean(listing || mandat || eigentum);
+  const heute = new Date();
+  const vorbei = (d?: string) => Boolean(d && new Date(d) <= heute);
+  const online = Boolean(listing && listing.status !== "draft");
+  const verkauft = listing?.status === "sold";
+  const sellerDone = {
+    bewertung: Boolean(eigentum || mandat || listing),
+    mandat: mandat?.status === "unterschrieben",
+    unterlagen: documents.length > 0 || online,
+    inserat: online,
+    besichtigungen: feedbackSummary.total > 0 || verkauft || listing?.status === "reserved",
+    angebot: angebote.some((a) => a.status === "angenommen") || Boolean(abschluss?.reservation) || listing?.status === "reserved" || verkauft,
+    notar: vorbei(abschluss?.notar) || verkauft,
+    uebergabe: vorbei(abschluss?.uebergabe),
+  };
+  const schritt = sellerStep(sellerDone);
 
   // ---------- Reiter «Übersicht» ----------
   const overview = (
     <>
+      <AppInstallHint />
       {todo > 0 && (
         <div className="mb-3 grid gap-2">
           {mandatOffen && <ProgressHint title="Verkaufsmandat unterschreiben" sub="Liegt für Sie bereit, dauert zwei Minuten" href="#mandat" />}
@@ -378,7 +404,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
                 ? "Verkauft"
                 : listing.status === "draft"
                   ? "Fotos und Inserat in Vorbereitung"
-                  : `${statusLabel} · ${listing.views} Aufrufe · ${feedbackSummary.total} Feedbacks`
+                  : `Schritt ${schritt.nr} von 8: ${schritt.title} · ${listing.views} Aufrufe`
               : eigentum
                 ? `Richtwert ${formatChf(eigentum.wert.mid)}`
                 : "Was ist Ihre Immobilie wert? Kostenlos bewerten."
@@ -408,6 +434,9 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           href="#t-planer"
         />
       </div>
+
+      <BankHead>Ihr Kontakt</BankHead>
+      {beraterCard}
 
       <BankHead>Auf einen Blick</BankHead>
       <div className="grid gap-2">
@@ -471,7 +500,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           { label: "Unterlagen hochladen", href: "#dokumente" },
           { label: "Immobilie bewerten", href: "#eigentum" },
           { label: "Suchprofil anpassen", href: "#suchprofil" },
-          { label: "Nachricht schreiben", href: "mailto:verkaufen@novidom-immo.ch" },
+          { label: "Nachricht schreiben", href: "#nachrichten" },
         ].map((b) => (
           <a
             key={b.label}
@@ -483,7 +512,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         ))}
       </div>
 
-      {teamCard}
     </>
   );
 
@@ -797,12 +825,35 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   );
 
   // ---------- Reiter «Mehr» ----------
+  const terminObjekte = portalListings
+    .filter((l) => l.id !== listing?.id)
+    .sort((a, b) => Number(b.favorite) - Number(a.favorite))
+    .slice(0, 3)
+    .map((l) => ({ id: l.id, title: l.title, city: l.city }));
   const mehr = (
     <>
-      <div className="rounded-2xl border border-line bg-white px-4">
+      {beraterCard}
+
+      <section id="nachrichten" className={sectionClass}>
+        <h2 className={sectionHead}>Nachrichten</h2>
+        <p className={sectionIntro}>Schreiben Sie {berater ? berater.name.split(" ")[0] : "uns"} direkt hier. Sobald die Antwort da ist, erhalten Sie eine Mail.</p>
+        <div className="mt-3">
+          <Nachrichten initial={nachrichten} ungelesen={ungelesen} beraterName={berater ? berater.name.split(" ")[0] : "Ihr NoviDom-Team"} />
+        </div>
+      </section>
+
+      <section id="termin" className={sectionClass}>
+        <h2 className={sectionHead}>Termin vereinbaren</h2>
+        <p className={sectionIntro}>Bewertung bei Ihnen vor Ort oder Besichtigung eines Objekts, mit einem Klick.</p>
+        <div className="mt-3">
+          <TerminBuchen calLink={process.env.NEXT_PUBLIC_CAL_LINK ?? null} name={profileRes.data?.full_name ?? ""} email={user.email ?? ""} objekte={terminObjekte} />
+        </div>
+      </section>
+
+      <div className="mt-8 rounded-2xl border border-line bg-white px-4">
         <MoreRow icon={FileText} title="Dokumente" status="Unterlagen hochladen und ansehen" href="#dokumente" />
-        <MoreRow icon={Landmark} title="Finanzierung" status="Direkt verbunden mit HypoCasa" tone="gold" href="/leistungen/finanzieren#kontakt" />
-        <MoreRow icon={ShieldCheck} title="Versicherung" status="Direkt verbunden mit HypoCasa" tone="gold" href="/leistungen/versichern#kontakt" />
+        <MoreRow icon={Landmark} title="Finanzierung" status="Direkt verbunden mit HypoCasa" tone="red" href="/leistungen/finanzieren#kontakt" />
+        <MoreRow icon={ShieldCheck} title="Versicherung" status="Direkt verbunden mit HypoCasa" tone="red" href="/leistungen/versichern#kontakt" />
         <MoreRow icon={Hammer} title="Umbau" status="Richtpreise, Förderung, Anfrage" href="/leistungen/umbauen" />
         <MoreRow icon={BookOpen} title="Ratgeber" status="Kurz gelesen, besser entschieden" href="/ratgeber" />
       </div>
@@ -853,7 +904,6 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </dl>
       </details>
 
-      {teamCard}
     </>
   );
 
@@ -872,6 +922,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       title: listing ? "Mein Verkauf" : "Meine Immobilie",
       content: (
         <>
+          {isSeller && (
+            <section id="weg-verkauf" className="mb-8 scroll-mt-6">
+              <h2 className={sectionHead}>Ihr Weg zum Verkauf</h2>
+              <BankCard className="mt-3 !p-3">
+                <SellerJourney done={sellerDone} />
+              </BankCard>
+            </section>
+          )}
           {mandatSection}
           {verkaufAktionen}
           {verkaufSection}
@@ -884,7 +942,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     },
     { id: "kaufen", label: "Kaufen", title: "Kaufen", content: kaufen },
     { id: "planer", label: "Planer", title: "Grundriss-Planer", content: planer },
-    { id: "mehr", label: "Mehr", title: "Mehr", content: mehr },
+    { id: "mehr", label: "Mehr", title: "Kontakt und mehr", badge: ungelesen || undefined, content: mehr },
   ];
 
   return <PortalShell tabs={tabs} initials={initials} email={user.email} />;

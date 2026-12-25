@@ -1092,3 +1092,32 @@ alter table termine add column if not exists verkaeufer_at timestamptz;
 -- des Kunden, Lesen und Schreiben über customer_plans_own_or_admin).
 -- ---------------------------------------------------------------------
 alter table customer_plans add column if not exists hypotheken jsonb;
+
+-- ---------------------------------------------------------------------
+-- Willkommens-Mail: einmal nach der Registrierung (beim ersten Portal-Besuch)
+-- ---------------------------------------------------------------------
+alter table profiles add column if not exists welcome_sent_at timestamptz;
+
+-- ---------------------------------------------------------------------
+-- Nachrichten im Kundenportal: Kunde schreibt seinem Berater, das Team
+-- antwortet im Admin unter «Nachrichten». Kunden lesen und schreiben nur
+-- ihre eigenen (und nur als «kunde»), Antworten des Teams laufen über den
+-- Server (/api/admin/nachrichten).
+-- ---------------------------------------------------------------------
+create table if not exists nachrichten (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  von text not null check (von in ('kunde', 'team')),
+  text text not null check (char_length(text) between 1 and 4000),
+  absender text,
+  gelesen_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists nachrichten_user_idx on nachrichten (user_id, created_at);
+alter table nachrichten enable row level security;
+drop policy if exists "nachrichten_staff_all" on nachrichten;
+create policy "nachrichten_staff_all" on nachrichten for all using (public.is_staff()) with check (public.is_staff());
+drop policy if exists "nachrichten_own_select" on nachrichten;
+create policy "nachrichten_own_select" on nachrichten for select using (user_id = auth.uid());
+drop policy if exists "nachrichten_own_insert" on nachrichten;
+create policy "nachrichten_own_insert" on nachrichten for insert with check (user_id = auth.uid() and von = 'kunde');

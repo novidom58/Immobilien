@@ -35,6 +35,8 @@ export function AdminShell({
     fristen: number;
     /** Offene Versicherungs-/Hypothekar-Meldungen (nur Partner) */
     pruefen?: number;
+    /** Ungelesene Nachrichten aus dem Kundenportal */
+    nachrichten?: number;
   };
 }) {
   const pathname = usePathname();
@@ -64,6 +66,7 @@ export function AdminShell({
       title: "Kunden",
       items: [
         { href: "/admin/kunden", label: "Alle Kunden", icon: "👤" },
+        { href: "/admin/nachrichten", label: "Nachrichten", icon: "💬", badge: counts.nachrichten, badgeTone: "red" },
         { href: "/admin/nachfassen", label: "Nachfassen", icon: "📌" },
         { href: "/admin/fristen", label: "Ablaufende Fristen", icon: "⏰", badge: counts.fristen, badgeTone: "gold" },
         { href: "/admin/inserate", label: "Alle Inserate", icon: "🏠" },

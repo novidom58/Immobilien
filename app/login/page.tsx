@@ -86,10 +86,10 @@ export default function LoginPage() {
               ))}
             </ul>
 
-            <div className="mt-4 hidden max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border border-white/15 bg-black/20 px-4 py-3 backdrop-blur-md sm:flex">
+            <div className="mt-4 hidden max-w-3xl flex-wrap items-center gap-x-4 gap-y-2 rounded-[18px] border-l-4 border-[#c0392b] bg-white px-4 py-3 shadow-[0_12px_30px_-18px_rgba(0,0,0,0.6)] sm:flex">
               <ConnectBadge />
-              <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-white/75">
-                Finanzierung und Versicherung über unseren Partner HypoCasa, <span className="text-white">direkt verbunden</span>. Nur mit Ihrer Einwilligung.
+              <p className="min-w-0 flex-1 text-[12.5px] leading-snug text-ivory-dim">
+                Finanzierung und Versicherung über unseren Partner HypoCasa, <span className="font-semibold text-[#c0392b]">direkt verbunden</span>. Nur mit Ihrer Einwilligung.
               </p>
             </div>
           </div>
@@ -143,9 +143,9 @@ export default function LoginPage() {
                 </div>
               ))}
             </div>
-            <div className="mt-2 flex flex-col items-start gap-2 rounded-2xl bg-night px-4 py-3.5 text-white">
-              <ConnectBadge />
-              <span className="text-[12.5px] leading-snug text-white/75">Finanzierung und Versicherung über unseren Partner HypoCasa, direkt verbunden. Nur mit Ihrer Einwilligung.</span>
+            <div className="mt-2 flex flex-col items-start gap-2 rounded-2xl bg-[#c0392b] px-4 py-3.5 text-white">
+              <ConnectBadge onRed />
+              <span className="text-[12.5px] leading-snug text-white/90">Finanzierung und Versicherung über unseren Partner HypoCasa, direkt verbunden. Nur mit Ihrer Einwilligung.</span>
             </div>
           </div>
 

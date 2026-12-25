@@ -41,10 +41,14 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   const { count: zurPruefung } =
     role === "admin" ? await supabase.from("staff_ertraege").select("id", { count: "exact", head: true }).is("bestaetigt_am", null) : { count: 0 };
 
+  // Ungelesene Nachrichten aus dem Kundenportal (fehlt die Tabelle noch: 0)
+  const { count: ungelesen } = await supabase.from("nachrichten").select("id", { count: "exact", head: true }).eq("von", "kunde").is("gelesen_at", null);
+
   const counts = {
     leads: leads.length,
     fristen: fristenCount,
     pruefen: zurPruefung ?? 0,
+    nachrichten: ungelesen ?? 0,
   };
 
   return (

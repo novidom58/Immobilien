@@ -26,7 +26,10 @@ export function AdminShell({
   userEmail,
   counts,
   role = "admin",
+  mfaFehlt = false,
 }: {
+  /** Hinweis oben im CRM, solange der 2-Faktor-Login fehlt */
+  mfaFehlt?: boolean;
   children: ReactNode;
   userEmail: string;
   role?: "admin" | "mitarbeiter";
@@ -53,6 +56,7 @@ export function AdminShell({
       title: "Übersicht",
       items: [
         { href: "/admin", label: "Heute", icon: "☀️" },
+        { href: "/admin/masterplan", label: "Masterplan", icon: "🗺️" },
         { href: "/admin/hilfe", label: "Wo finde ich was?", icon: "🧭" },
         { href: "/admin/karriere", label: "Karriere", icon: "🏆", badge: counts.pruefen, badgeTone: "gold" },
         { href: "/admin/provisionen", label: "Provisionen", icon: "💰" },
@@ -88,6 +92,7 @@ export function AdminShell({
     {
       title: "Einstellungen",
       items: [
+        { href: "/admin/sicherheit", label: "Sicherheit (2-Faktor)", icon: "🔐" },
         { href: "/admin/kalender", label: "Kalender", icon: "🗓️" },
         { href: "/admin/berater", label: "Berater", icon: "🧑‍💼" },
         { href: "/admin/mailvorlagen", label: "Mailvorlagen", icon: "✉️" },
@@ -159,7 +164,14 @@ export function AdminShell({
 
         <div className={`crm-schatten ${navOpen ? "open" : ""}`} onClick={() => setNavOpen(false)} />
 
-        <main className="crm-main">{children}</main>
+        <main className="crm-main">
+          {mfaFehlt && (
+            <Link href="/admin/sicherheit" className="card" style={{ display: "block", padding: "12px 16px", marginBottom: 16, fontSize: 13, borderColor: "rgba(192,57,43,.45)" }}>
+              🔐 Ihr 2-Faktor-Login ist noch nicht eingerichtet. <strong>Jetzt in 2 Minuten einrichten →</strong>
+            </Link>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

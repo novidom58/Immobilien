@@ -1121,3 +1121,55 @@ drop policy if exists "nachrichten_own_select" on nachrichten;
 create policy "nachrichten_own_select" on nachrichten for select using (user_id = auth.uid());
 drop policy if exists "nachrichten_own_insert" on nachrichten;
 create policy "nachrichten_own_insert" on nachrichten for insert with check (user_id = auth.uid() and von = 'kunde');
+
+-- ---------------------------------------------------------------------
+-- 2-Faktor-Login auch in der Datenbank: Wer einen zweiten Faktor
+-- eingerichtet hat, bekommt Admin- und Teamrechte nur mit bestätigtem Code
+-- (Stufe aal2). Konten ohne Faktor sind nicht betroffen, niemand wird
+-- ausgesperrt. Die Funktionen ersetzen die Versionen weiter oben.
+-- ---------------------------------------------------------------------
+create or replace function public.mfa_ok()
+returns boolean language sql stable security definer set search_path = public, auth as $$
+  select coalesce(auth.jwt() ->> 'aal', 'aal1') = 'aal2'
+      or not exists (select 1 from auth.mfa_factors f where f.user_id = auth.uid() and f.status = 'verified');
+$$;
+
+create or replace function public.is_admin()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and role = 'admin') and public.mfa_ok();
+$$;
+
+create or replace function public.is_staff()
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from profiles where id = auth.uid() and role in ('admin', 'mitarbeiter')) and public.mfa_ok();
+$$;
+
+create or replace function public.my_berater()
+returns text language sql stable security definer set search_path = public as $$
+  select berater_name from profiles where id = auth.uid() and role = 'mitarbeiter' and public.mfa_ok();
+$$;
+
+-- ---------------------------------------------------------------------
+-- Masterplan im CRM: Ziele (Kennzahlen mit Zielwert) und Aufgaben mit
+-- Phase, Verantwortung, Termin, Status und Fortschritt. Das ganze Team liest
+-- und bearbeitet, Kunden sehen nichts.
+-- ---------------------------------------------------------------------
+create table if not exists masterplan (
+  id uuid primary key default gen_random_uuid(),
+  art text not null default 'aufgabe' check (art in ('aufgabe', 'kennzahl')),
+  phase text not null default 'Fundament',
+  titel text not null,
+  details text,
+  verantwortlich text,
+  faellig date,
+  status text not null default 'offen' check (status in ('offen', 'laeuft', 'erledigt')),
+  fortschritt integer not null default 0 check (fortschritt between 0 and 100),
+  kennzahl text,
+  zielwert integer,
+  sort integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+alter table masterplan enable row level security;
+drop policy if exists "masterplan_staff_all" on masterplan;
+create policy "masterplan_staff_all" on masterplan for all using (public.is_staff()) with check (public.is_staff());

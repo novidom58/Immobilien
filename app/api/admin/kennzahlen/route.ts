@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { mfaBlock } from "@/lib/mfa";
 
 // Kennzahlen pro Monat als CSV für die gemeinsame Übersicht mit HypoCasa.
 // Bewusst NUR Anzahlen, keine Namen, E-Mails oder andere Personendaten:
@@ -22,6 +23,7 @@ export async function GET() {
   if (!user) return new Response("Nicht angemeldet.", { status: 401 });
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (profile?.role !== "admin") return new Response("Nur für Partner.", { status: 403 });
+  if (await mfaBlock(supabase)) return new Response("2-Faktor-Login nötig.", { status: 403 });
 
   // Letzte 12 Monate inkl. laufendem Monat
   const now = new Date();

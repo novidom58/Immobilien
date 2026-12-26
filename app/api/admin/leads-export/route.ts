@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { mfaBlock } from "@/lib/mfa";
 
 // Leads als CSV (Excel-tauglich, Semikolon, UTF-8 mit BOM), nur für Admins und
 // nur für interne Zwecke. Enthält Personendaten: nicht an HypoCasa oder Dritte
@@ -13,6 +14,7 @@ export async function GET(request: Request) {
   if (!user) return new Response("Nicht angemeldet.", { status: 401 });
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (profile?.role !== "admin") return new Response("Keine Admin-Rechte.", { status: 403 });
+  if (await mfaBlock(supabase)) return new Response("2-Faktor-Login nötig.", { status: 403 });
 
   const archiv = new URL(request.url).searchParams.get("archiv") === "1";
   const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(5000);

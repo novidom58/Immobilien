@@ -1,0 +1,82 @@
+# Wöchentliches Backup ausserhalb von Supabase: Datenbank (pg_dump) und alle
+# Dateien aus den Speichern, verschlüsselt (AES-256) und hier als Artefakt
+# 90 Tage aufbewahrt. Optional zusätzlich in einen S3-Speicher in der Schweiz
+# (z.B. Swiss Backup von Infomaniak), sobald die BACKUP_S3_* Secrets gesetzt sind.
+#
+# Einrichten (GitHub → Settings → Secrets and variables → Actions), nie in Chats oder Mails:
+#   SUPABASE_DB_URL            Verbindungs-URL der Datenbank (Supabase → Connect → Session pooler)
+#   NEXT_PUBLIC_SUPABASE_URL   https://<projekt>.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY  Service-Role-Schlüssel (Supabase → Settings → API)
+#   BACKUP_PASSPHRASE          langes Passwort zum Verschlüsseln, im Passwort-Manager ablegen
+#   optional: BACKUP_S3_ENDPOINT, BACKUP_S3_BUCKET, BACKUP_S3_ACCESS_KEY, BACKUP_S3_SECRET_KEY
+#
+# Entschlüsseln:
+#   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in novidom-backup-DATUM.tar.gz.enc -out backup.tar.gz
+#   tar xzf backup.tar.gz
+# Datenbank zurückspielen (in ein leeres Projekt): pg_restore --no-owner --no-privileges -d "<DB-URL>" backup/datenbank.dump
+
+name: Backup
+
+on:
+  schedule:
+    - cron: "17 2 * * 0" # jeden Sonntag 02:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      HAS_S3: ${{ secrets.BACKUP_S3_ENDPOINT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Secrets prüfen
+        run: |
+          for v in SUPABASE_DB_URL NEXT_PUBLIC_SUPABASE_URL SUPABASE_SERVICE_ROLE_KEY BACKUP_PASSPHRASE; do
+            if [ -z "${!v}" ]; then echo "::error::Secret $v fehlt"; exit 1; fi
+          done
+
+      - name: Datenbank sichern
+        run: |
+          mkdir -p backup
+          docker run --rm -e DB_URL="$SUPABASE_DB_URL" postgres:17-alpine \
+            sh -c 'pg_dump "$DB_URL" --no-owner --no-privileges --schema=public --schema=auth --format=custom' > backup/datenbank.dump
+          test -s backup/datenbank.dump
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Dateien sichern
+        run: node scripts/backup-storage.mjs backup/storage
+
+      - name: Verschlüsseln
+        run: |
+          DATUM=$(date -u +%F)
+          echo "DATUM=$DATUM" >> "$GITHUB_ENV"
+          tar czf - backup | openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -out "novidom-backup-$DATUM.tar.gz.enc"
+          rm -rf backup
+          ls -lh novidom-backup-*.enc
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: novidom-backup-${{ env.DATUM }}
+          path: novidom-backup-*.enc
+          retention-days: 90
+
+      - name: In Schweizer Speicher kopieren (optional)
+        env:
+          BACKUP_S3_ENDPOINT: ${{ secrets.BACKUP_S3_ENDPOINT }}
+          BACKUP_S3_BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_KEY }}
+        if: env.HAS_S3 == 'true'
+        run: aws s3 cp novidom-backup-*.enc "s3://$BACKUP_S3_BUCKET/" --endpoint-url "$BACKUP_S3_ENDPOINT"

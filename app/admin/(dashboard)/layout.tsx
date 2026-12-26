@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { mfaStatus } from "@/lib/mfa";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { getLeadsWithActivity, getListingsForAdmin } from "@/lib/admin-data";
 import { saleDeadlineProgress } from "@/lib/dates";
@@ -30,6 +31,12 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   const role = profile?.role === "admin" ? "admin" : profile?.role === "mitarbeiter" ? "mitarbeiter" : null;
   if (!role) redirect("/admin/login");
 
+  // 2-Faktor-Login: eingerichtet, aber noch nicht bestätigt → Code abfragen;
+  // nicht eingerichtet und Pflicht → zuerst einrichten
+  const mfa = await mfaStatus(supabase);
+  if (!mfa.ok) redirect("/admin/login?mfa=1");
+  if (mfa.pflicht && !mfa.hasFactor) redirect("/admin/sicherheit");
+
   const [leads, listings] = await Promise.all([getLeadsWithActivity(supabase), getListingsForAdmin(supabase)]);
 
   const fristenCount = listings.filter((l) => {
@@ -52,7 +59,7 @@ export default async function AdminDashboardLayout({ children }: { children: Rea
   };
 
   return (
-    <AdminShell userEmail={user.email ?? ""} counts={counts} role={role}>
+    <AdminShell userEmail={user.email ?? ""} counts={counts} role={role} mfaFehlt={!mfa.hasFactor}>
       {children}
     </AdminShell>
   );

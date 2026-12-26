@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { mfaBlock } from "@/lib/mfa";
 import { parseIcs } from "@/lib/ics";
 import { loadCaldav } from "@/lib/caldav";
 
@@ -49,6 +50,8 @@ export async function GET(request: Request) {
   if (!user) return NextResponse.json({ error: "Nicht angemeldet." }, { status: 401 });
   const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
   if (profile?.role !== "admin") return NextResponse.json({ error: "Keine Admin-Rechte." }, { status: 403 });
+  const mfaFehler = await mfaBlock(supabase);
+  if (mfaFehler) return NextResponse.json({ error: mfaFehler }, { status: 403 });
 
   const params = new URL(request.url).searchParams;
   // Zeitraum aus der Kalenderansicht (Monat), höchstens 100 Tage

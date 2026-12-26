@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
+import { mfaBlock } from "@/lib/mfa";
 import { geocodeAddress } from "@/lib/geocode";
 import { createResendClient } from "@/lib/resend";
 import { STARTER_TEMPLATES } from "@/lib/emailTemplates";
@@ -36,6 +37,8 @@ async function requireAdmin() {
 
   if (profileError) return { supabase: null, error: `Profil nicht lesbar: ${profileError.message}` };
   if (profile?.role !== "admin") return { supabase: null, error: "Keine Admin-Rechte." };
+  const mfaFehler = await mfaBlock(supabase);
+  if (mfaFehler) return { supabase: null, error: mfaFehler };
 
   return { supabase, error: null };
 }
@@ -57,6 +60,8 @@ async function requireStaff() {
   const { data: profile } = await supabase.from("profiles").select("*").eq("id", user.id).single();
   const role = (profile?.role as string | undefined) ?? null;
   if (role !== "admin" && role !== "mitarbeiter") return { supabase: null, error: "Keine Berechtigung.", role: null, berater: null };
+  const mfaFehler = await mfaBlock(supabase);
+  if (mfaFehler) return { supabase: null, error: mfaFehler, role: null, berater: null };
   const berater = role === "mitarbeiter" ? ((profile?.berater_name as string | null) ?? null) : null;
   if (role === "mitarbeiter" && !berater) {
     return { supabase: null, error: "Ihrem Login ist noch kein Berater zugeordnet. Bitte bei einem Partner melden.", role, berater };

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { mfaBlock } from "@/lib/mfa";
 import { notifyPortalUser, serviceClient } from "@/lib/notify";
 
 // Antwort des Teams auf eine Portal-Nachricht. Nur Admin oder Mitarbeitende.
@@ -15,6 +16,8 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Bitte anmelden." }, { status: 401 });
   const { data: profile } = await supabase.from("profiles").select("role, full_name, berater_name").eq("id", user.id).maybeSingle();
   if (!profile || !["admin", "mitarbeiter"].includes(String(profile.role))) return NextResponse.json({ error: "Keine Berechtigung." }, { status: 403 });
+  const mfaFehler = await mfaBlock(supabase);
+  if (mfaFehler) return NextResponse.json({ error: mfaFehler }, { status: 403 });
   const admin = serviceClient();
   if (!admin) return NextResponse.json({ error: "Nicht eingerichtet." }, { status: 503 });
 
